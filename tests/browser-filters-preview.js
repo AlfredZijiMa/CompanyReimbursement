@@ -25,8 +25,11 @@ module.exports = async (page) => {
   await p.locator(".type-filter-trigger").click();
   await Promise.all([
     p.waitForResponse((r) => r.url().includes("type=Commuting") && r.ok()),
-    p.getByRole("checkbox", { name: "Commuting" }).check(),
+    // The controlled checkbox updates after the router commits the new query.
+    p.getByRole("checkbox", { name: "Commuting" }).click(),
   ]);
+  await p.getByRole("checkbox", { name: "Commuting", checked: true }).waitFor();
+  await p.locator("tbody tr").nth(1).waitFor({ state: "hidden" });
   await p.locator("tbody tr").first().waitFor();
   check((await p.locator("tbody tr").count()) === 1, "Type filter");
   await Promise.all([
