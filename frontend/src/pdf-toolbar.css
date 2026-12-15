@@ -1,0 +1,58 @@
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font:
+    1rem/1.45 system-ui,
+    sans-serif;
+  background: #f7f1e9;
+  color: #33252a;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid #dfd5c9;
+  padding: 0.5rem 1rem;
+}
+.file,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+}
+.file strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.file a {
+  color: #901729;
+}
+.tools {
+  margin-top: 0.4rem;
+}
+.tools :is(input, button, select) {
+  font: inherit;
+  max-width: 100%;
+}
+.tools input {
+  width: 11rem;
+}
+main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#pages {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+#status {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  background: white;
+  padding: 0.6rem;
+}

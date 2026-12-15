@@ -1,0 +1,6 @@
+CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, department TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE user_roles(user_id INTEGER REFERENCES users(id), role TEXT NOT NULL, PRIMARY KEY(user_id,role));
+CREATE TABLE audit_logs(id INTEGER PRIMARY KEY, actor_id INTEGER REFERENCES users(id), operation TEXT NOT NULL, occurred_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT,'Append only'); END;
+CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE(ABORT,'Append only'); END;
+CREATE TABLE login_attempts(key TEXT PRIMARY KEY, failures INTEGER NOT NULL, last_attempt REAL NOT NULL);

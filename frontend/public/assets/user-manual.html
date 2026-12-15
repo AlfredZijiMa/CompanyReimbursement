@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/brand/mark.svg" />
+    <link rel="stylesheet" href="/assets/guide.css" />
+    <title>FACET | Reimbursement guide · 報銷手冊</title>
+  </head>
+  <body>
+    <header>
+      <a href="/dashboard"><img src="/assets/brand/mark.svg" alt="" />FACET</a>
+      <nav>
+        <a href="#en">English</a> <a href="#zh" lang="zh-Hant">繁體中文</a>
+      </nav>
+    </header>
+    <main>
+      <article id="zh" lang="zh-Hant">
+        <h1>報銷工作台使用手冊</h1>
+        <p>
+          這是棱光珠宝的虛構示範。請勿輸入真實個人資料、收據或銀行資料。系統只記錄示範付款，不會轉帳。
+        </p>
+        <h2>提交報銷單</h2>
+        <p>
+          以
+          <code>demo_requester</code>
+          登入，在「我的報銷」選擇「新增報銷」，或開啟現有草稿。選擇公司和報銷類型，填寫日期、說明和金額，然後新增及連結收據。外幣開支需填寫匯率、選擇收款幣種並連結匯率證明。出差開支可預覽示範上限。
+        </p>
+        <p>
+          首次提交時系統按公司編配永久編號。開啟已提交的報銷單即可列印摘要。收到退回通知時，根據原因更正開支或附件後再提交。
+        </p>
+        <h2>審批流程</h2>
+        <p>
+          按側欄底部的帳戶名稱登出並切換角色。使用另一個瀏覽器設定檔可同時登入不同角色。在「審核與審批」檢視附件和開支，批准或退回報銷單。
+        </p>
+        <ol>
+          <li>
+            其他開支由 <code>demo_head</code> 先審，出差／汽車由
+            <code>demo_hr</code> 先審，通勤由申請人所選的安排人先審，示例為
+            <code>demo_arranger</code>。
+          </li>
+          <li>
+            <code>demo_accounting</code> 核對金額，<code>demo_director</code>
+            批准後由會計確認付款。
+          </li>
+          <li>
+            <code>demo_cashier</code> 負責不超過港幣 1,000
+            元的示範付款，較高金額由
+            <code>demo_treasury</code>
+            處理。開啟「會計報表」查看待簽收的項目和每週報表。
+          </li>
+        </ol>
+        <h2>管理示範設定</h2>
+        <p>
+          以
+          <code>demo_admin</code>
+          管理帳戶、主管、公司名稱、審批流程及付款分工。此帳戶使用獨立密碼，不能提交或支付報銷單。
+        </p>
+        <a href="/dashboard">返回工作台</a>
+      </article>
+      <article id="en">
+        <h1>Reimbursement guide</h1>
+        <p>
+          This is the fictional FACET workspace. Use invented details and
+          receipts only. Payment actions record a simulation and never move
+          money.
+        </p>
+        <h2>Submit a claim</h2>
+        <p>
+          Sign in as <code>demo_requester</code>. Under
+          <strong>My reimbursements</strong>, open a draft or select
+          <strong>New ticket</strong>. Choose the company and claim type. Enter
+          a date, description and amount for each expense. Upload receipts and
+          link each to its expenses. For foreign currency, choose the payout
+          currency, enter a rate and link proof of the rate. Travel expenses
+          show a preview of the sample limits.
+        </p>
+        <p>
+          First submission assigns a permanent company number. Open your
+          submitted ticket to print the summary. If a reviewer returns the
+          ticket, use the reason to correct expenses or evidence and submit
+          again.
+        </p>
+        <h2>Review and pay</h2>
+        <p>
+          Use the account name at the foot of the sidebar to sign out and switch
+          roles. For simultaneous sessions, use separate browser profiles. In
+          <strong>Review &amp; approval</strong>, inspect the expenses and
+          evidence before approving or returning a claim.
+        </p>
+        <ol>
+          <li>
+            <code>demo_head</code> starts other expenses,
+            <code>demo_hr</code> starts Trip / Car, and the selected arranger
+            starts Commuting. The sample uses <code>demo_arranger</code>.
+          </li>
+          <li>
+            <code>demo_accounting</code> checks the amounts. After
+            <code>demo_director</code> approves, Accounting makes the claim
+            ready for payment.
+          </li>
+          <li>
+            <code>demo_cashier</code> handles amounts through HKD 1,000. Larger
+            amounts go to <code>demo_treasury</code>. Under
+            <strong>Accounting reports</strong>, inspect collections and weekly
+            reports. Only confirm a collection when you intend to mark the
+            sample paid.
+          </li>
+        </ol>
+        <h2>Manage the demo</h2>
+        <p>
+          <code>demo_admin</code> manages accounts, supervisors, companies,
+          approval routes and dispatch assignments. This account uses a separate
+          password and cannot claim or pay expenses.
+        </p>
+        <a href="/dashboard">Back to workspace</a>
+      </article>
+    </main>
+  </body>
+</html>

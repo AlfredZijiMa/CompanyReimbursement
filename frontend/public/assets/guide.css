@@ -1,0 +1,63 @@
+body {
+  margin: 0;
+  background: #faf7f2;
+  color: #33252a;
+  font:
+    16px/1.65 system-ui,
+    sans-serif;
+}
+header,
+header a,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+header {
+  justify-content: space-between;
+  background: #651124;
+  padding: 16px 5%;
+  flex-wrap: wrap;
+}
+header a {
+  color: #ffe6b9;
+}
+header > a {
+  font:
+    bold 18px Georgia,
+    serif;
+  letter-spacing: 0.25em;
+  text-decoration: none;
+}
+img {
+  width: 40px;
+}
+main {
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 5% 4rem;
+}
+article {
+  scroll-margin-top: 100px;
+}
+#zh:not(:target),
+#zh:target + #en {
+  display: none;
+}
+h1,
+h2 {
+  font-family: Georgia, "Songti TC", serif;
+  color: #651124;
+  line-height: 1.2;
+  margin-top: 1.4em;
+}
+a,
+code {
+  color: #901729;
+}
+li {
+  margin: 0.65em 0;
+}
+code {
+  overflow-wrap: anywhere;
+}

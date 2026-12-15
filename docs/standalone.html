@@ -1,0 +1,3470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-src blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>FACET — Standalone Reimbursement Demo</title>
+    <style>
+      :root {
+        --green: #8a1928;
+        --ink: #3c252a;
+        --muted: #685356;
+        --line: #e4d6ca;
+        --paper: #faf7f2;
+        --white: #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: white;
+        padding: 10px 12px;
+        min-height: 44px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #f9eeea;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      .danger {
+        color: #9c2828;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #b37c22;
+        outline-offset: 3px;
+      }
+      a {
+        color: var(--green);
+      }
+      h1 {
+        font-size: 27px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0 0 14px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+      }
+      aside {
+        position: fixed;
+        width: 226px;
+        inset: 0 auto 0 0;
+        background: white;
+        border-right: 1px solid var(--line);
+        padding: 25px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow: auto;
+      }
+      .logo {
+        width: 184px;
+        max-width: 100%;
+        height: auto;
+      }
+      nav {
+        display: grid;
+        gap: 5px;
+      }
+      nav button {
+        text-align: left;
+        border: 0;
+        background: transparent;
+      }
+      nav button.active {
+        background: #f9eeea;
+        color: var(--green);
+        font-weight: 650;
+      }
+      .side-foot {
+        margin-top: auto;
+        font-size: 12px;
+      }
+      .workspace {
+        margin-left: 226px;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .role-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+      main {
+        padding: 28px;
+        max-width: 1500px;
+        margin: auto;
+      }
+      .banner {
+        background: #fffaf0;
+        border: 1px solid #ded0a8;
+        border-radius: 5px;
+        padding: 12px 16px;
+        margin-bottom: 22px;
+        font-size: 13px;
+      }
+      .heading,
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .heading {
+        margin-bottom: 22px;
+      }
+      .toolbar {
+        justify-content: flex-start;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 22px;
+        margin-bottom: 18px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+      }
+      label input,
+      label select,
+      label textarea {
+        width: 100%;
+      }
+      label.wide {
+        grid-column: 1/-1;
+      }
+      .filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+      .filters input {
+        flex: 1;
+        min-width: 160px;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 13px 11px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-size: 12px;
+        background: #faf7f2;
+        color: var(--muted);
+      }
+      td button.link {
+        padding: 0;
+        min-height: 32px;
+        border: 0;
+        color: var(--green);
+        background: transparent;
+        text-align: left;
+      }
+      td.amount {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        background: #f9eeea;
+        border-radius: 4px;
+        padding: 3px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .badge.returned {
+        background: #fff0d6;
+        color: #704b00;
+      }
+      .badge.paid {
+        background: #dcefe3;
+        color: #165a36;
+      }
+      .empty {
+        padding: 45px;
+        text-align: center;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 12px;
+      }
+      .step.current {
+        border-color: var(--green);
+        background: #f9eeea;
+      }
+      .step strong {
+        display: block;
+      }
+      .history {
+        padding-left: 20px;
+        max-height: 300px;
+        overflow: auto;
+      }
+      .history li {
+        padding: 7px 0;
+      }
+      .notice {
+        padding: 12px;
+        background: #f9eeea;
+        border-left: 3px solid var(--green);
+        margin: 12px 0;
+      }
+      .file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+        flex-wrap: wrap;
+      }
+      .file small {
+        display: block;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 18px;
+      }
+      .metric strong {
+        display: block;
+        font-size: 25px;
+        margin-top: 8px;
+      }
+      .line {
+        border-bottom: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .check input {
+        width: 18px;
+        min-height: 18px;
+      }
+      .full {
+        width: 100%;
+      }
+      #message {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        max-width: min(460px, 90vw);
+        background: var(--ink);
+        color: white;
+        padding: 14px 20px;
+        border-radius: 6px;
+        z-index: 5;
+      }
+      #message:empty {
+        display: none;
+      }
+      .skip {
+        position: fixed;
+        top: -100px;
+        background: white;
+        padding: 10px;
+        z-index: 10;
+      }
+      .skip:focus {
+        top: 0;
+      }
+      dialog {
+        width: min(720px, 94vw);
+        max-height: 90vh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #62122555;
+      }
+      .preview {
+        width: 100%;
+        max-height: 65vh;
+        object-fit: contain;
+      }
+      iframe.preview {
+        height: 60vh;
+        border: 1px solid var(--line);
+      }
+      .mobile-menu {
+        display: none;
+      }
+      .caption {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .report-only {
+        margin-top: 18px;
+      }
+      footer {
+        padding: 10px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      @media (max-width: 950px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .steps {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 650px) {
+        aside {
+          position: static;
+          width: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 15px;
+        }
+        .logo {
+          width: 145px;
+        }
+        nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        aside.closed nav,
+        aside.closed .side-foot {
+          display: none;
+        }
+        .mobile-menu {
+          display: block;
+        }
+        .workspace {
+          margin-left: 0;
+        }
+        header,
+        main {
+          padding: 16px;
+        }
+        .role-label {
+          display: grid;
+          width: 100%;
+        }
+        .role-label select {
+          width: 100%;
+        }
+        .panel {
+          padding: 15px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .heading h1 {
+          font-size: 24px;
+        }
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        .steps {
+          grid-template-columns: 1fr 1fr;
+        }
+        .metric strong {
+          font-size: 21px;
+        }
+        .table-wrap {
+          max-width: 100%;
+        }
+        .table-wrap table {
+          min-width: 650px;
+        }
+        table {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 12mm;
+        }
+        body {
+          background: white;
+          font-size: 10pt;
+        }
+        aside,
+        header,
+        .banner,
+        .heading,
+        .no-print,
+        #message,
+        footer {
+          display: none !important;
+        }
+        .workspace {
+          margin: 0;
+        }
+        main {
+          padding: 0;
+          max-width: none;
+        }
+        .panel {
+          border: 0;
+          padding: 0;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        table {
+          min-width: 0;
+        }
+        thead {
+          display: table-header-group;
+        }
+        tr {
+          break-inside: avoid;
+        }
+        button {
+          display: none !important;
+        }
+        .report-only {
+          margin: 0;
+        }
+      }
+    </style>
+    <style>
+      :root {
+        --brand: #8a1928;
+        --brand-dark: #621225;
+        --canvas: #faf7f2;
+        --surface: #fff;
+        --line: #e4d6ca;
+        --muted: #685356;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-bottom: 110px;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.6 "Segoe UI",
+          Arial,
+          "Microsoft JhengHei",
+          sans-serif;
+        color: #3c252a;
+        background: #fff;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid #e4d6ca;
+        background: #fff;
+        border-radius: 6px;
+        padding: 9px 14px;
+        color: #621225;
+        min-height: 44px;
+      }
+      button:hover {
+        background: #faf7f2;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: #8a1928;
+        color: #fff;
+        border-color: #8a1928;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #e4d6ca;
+        border-radius: 5px;
+        background: #fff;
+        color: #3c252a;
+        padding: 10px;
+        min-height: 42px;
+      }
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      label {
+        display: block;
+        font-weight: 500;
+        margin: 12px 0;
+      }
+      label input,
+      label select,
+      label textarea {
+        margin-top: 5px;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 12px 0;
+        min-width: 0;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.3;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 20px 0 12px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      small {
+        display: block;
+        color: #685356;
+        font-size: 12px;
+      }
+      a {
+        color: #8a1928;
+      }
+      p {
+        overflow-wrap: anywhere;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+        background: var(--canvas);
+      }
+      .sidebar {
+        width: 224px;
+        flex-shrink: 0;
+        background: var(--surface);
+        color: var(--brand-dark);
+        border-right: 1px solid var(--line);
+        padding: 28px 16px;
+        overflow-y: auto;
+        position: fixed;
+        inset: 0 auto 0 0;
+        display: flex;
+        flex-direction: column;
+        z-index: 20;
+      }
+      .sidebar img {
+        width: 188px;
+        background: transparent;
+        padding: 8px;
+        border-radius: 3px;
+      }
+      .sidebar-caption {
+        color: var(--muted);
+        padding: 8px;
+        margin: 12px 0 24px;
+      }
+      .sidebar nav {
+        display: grid;
+        gap: 6px;
+      }
+      .sidebar nav a {
+        color: #621225;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 5px;
+      }
+      .sidebar nav a.active {
+        background: #f9eeea;
+        color: var(--brand-dark);
+        box-shadow: inset 3px 0 var(--brand);
+        font-weight: 600;
+      }
+      .sidebar nav a:hover {
+        background: #faf7f2;
+      }
+      .sidebar small {
+        margin-top: auto;
+        color: var(--muted);
+        padding: 20px 12px;
+      }
+      .workspace {
+        margin-left: 224px;
+        width: calc(100% - 224px);
+        min-width: 0;
+      }
+      .topbar {
+        min-height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e4d6ca;
+        padding: 16px 32px;
+        gap: 12px;
+        background: var(--surface);
+        flex-wrap: wrap;
+      }
+      main#main {
+        padding: 28px 28px 40px;
+        max-width: 1600px;
+        margin: auto;
+      }
+      main#main > section {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        min-width: 0;
+      }
+      main#main h1 {
+        color: var(--brand-dark);
+        font-size: 24px;
+      }
+      .topbar > span {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .topbar .toolbar {
+        margin-left: auto;
+      }
+      .menu-button {
+        display: none;
+      }
+      .list-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: center;
+        margin: 0 0 20px;
+      }
+      .list-heading p {
+        color: #685356;
+      }
+      .status-tabs {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid #e4d6ca;
+        padding: 0 0 18px;
+        flex-wrap: wrap;
+      }
+      .status-tabs button {
+        border: 0;
+        font-size: 13px;
+        color: #685356;
+      }
+      .status-tabs button.active {
+        background: #f9eeea;
+        color: #8a1928;
+      }
+      .status-tabs span {
+        background: #faf7f2;
+        color: #685356;
+        padding: 2px 5px;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+      .list-filters {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .search-label {
+        flex: 1;
+        margin: 0;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+      }
+      .check input {
+        width: 17px;
+        min-height: 17px;
+        height: 17px;
+        margin: 0;
+      }
+      .filter-panel {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        padding: 18px;
+        background: #faf7f2;
+        border: 1px solid #e4d6ca;
+        border-radius: 6px;
+      }
+      .filter-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .filter-chips button {
+        font-size: 12px;
+        min-height: 40px;
+        padding: 5px 10px;
+      }
+      .ticket-table,
+      .table-scroll {
+        overflow: auto;
+        border: 1px solid #e4d6ca;
+        border-radius: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #e4d6ca;
+        font-size: 13px;
+        vertical-align: top;
+      }
+      th {
+        color: #685356;
+        background: #faf7f2;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      td small {
+        margin-top: 4px;
+      }
+      .text-button {
+        padding: 0;
+        border: 0;
+        text-align: left;
+        min-height: 44px;
+        font-weight: 600;
+      }
+      .status {
+        display: inline-block;
+        background: #f9eeea;
+        color: #621225;
+        padding: 3px 9px;
+        border-radius: 4px;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+        min-height: 220px;
+      }
+      .pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 14px;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .pagination label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-right: auto;
+      }
+      .pagination select {
+        width: 80px;
+      }
+      .expense-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(
+            0,
+            1fr
+          );
+        border-top: 1px solid #e4d6ca;
+        border-bottom: 1px solid #e4d6ca;
+        margin: 22px 0 0;
+      }
+      .expense-columns > section {
+        padding: 20px 16px;
+        min-width: 0;
+        border-right: 1px solid #e4d6ca;
+      }
+      .expense-columns > section:last-child {
+        border: 0;
+        background: #faf7f2;
+      }
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .section-heading h2 {
+        margin: 0;
+      }
+      .section-heading button {
+        font-size: 12px;
+        padding: 7px 9px;
+      }
+      .expense-card {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        margin: 14px 0;
+        padding: 12px;
+        flex-wrap: wrap;
+      }
+      .expense-card.selected {
+        border-color: var(--brand);
+        background: #f9eeea;
+      }
+      .expense-card strong {
+        white-space: nowrap;
+      }
+      .detail-summary {
+        padding: 18px 0;
+      }
+      .amounts {
+        display: flex;
+        gap: 35px;
+      }
+      .amounts strong {
+        display: block;
+        font-size: 23px;
+      }
+      .comment,
+      .attachment,
+      .history-event {
+        padding: 12px 0;
+        border-bottom: 1px solid #e4d6ca;
+      }
+      .comment p {
+        white-space: pre-wrap;
+      }
+      .attachment.linked {
+        border-left: 3px solid #8a1928;
+        padding-left: 10px;
+        background: #f9eeea;
+      }
+      .attachment > button {
+        border: 0;
+        text-align: left;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .attachment .toolbar button {
+        font-size: 11px;
+        padding: 5px;
+      }
+      .drop-placeholder,
+      .drop-zone {
+        border: 1px dashed #ba9161;
+        border-radius: 6px;
+        padding: 40px 20px;
+        text-align: center;
+        background: #faf7f2;
+        margin: 20px 0;
+      }
+      .preview {
+        margin-top: 20px;
+        border-top: 1px solid #e4d6ca;
+        padding-top: 10px;
+      }
+      .preview iframe {
+        width: 100%;
+        height: 480px;
+        border: 1px solid #e4d6ca;
+      }
+      .image-preview {
+        overflow: auto;
+        max-height: 550px;
+      }
+      .image-preview img {
+        width: 100%;
+        height: auto;
+      }
+      .image-preview.zoom-0-5 img {
+        width: 50%;
+      }
+      .image-preview.zoom-1-5 img {
+        width: 150%;
+      }
+      .image-preview.zoom-2 img {
+        width: 200%;
+      }
+      .image-preview.zoom-2-5 img {
+        width: 250%;
+      }
+      .image-preview.zoom-3 img {
+        width: 300%;
+      }
+      .image-preview.zoom-3-5 img {
+        width: 350%;
+      }
+      .image-preview.zoom-4 img {
+        width: 400%;
+      }
+      .preview .toolbar {
+        margin: 12px 0;
+      }
+      .preview .toolbar input {
+        width: 65px;
+      }
+      .workflow-panel {
+        padding: 12px 0 30px;
+      }
+      .task-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+      }
+      .task-grid article,
+      .task-grid fieldset {
+        padding: 14px;
+        background: #faf7f2;
+        border: 1px solid #e4d6ca;
+        border-radius: 6px;
+      }
+      .history-event pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+      .ticket-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        align-items: center;
+        background: #fff;
+        padding: 18px 0;
+        border-top: 1px solid #e4d6ca;
+        flex-wrap: wrap;
+      }
+      .ticket-actions > span {
+        font-size: 12px;
+        color: #685356;
+        flex-shrink: 0;
+      }
+      .notice {
+        background: #fff6df;
+        border: 1px solid #e4cb8d;
+        border-radius: 5px;
+        padding: 14px;
+        margin: 16px 0;
+      }
+      .error {
+        background: #fff0ee;
+        color: #9f3029;
+        padding: 14px;
+        border: 1px solid #efc0b8;
+        border-radius: 5px;
+      }
+      .hint {
+        font-size: 12px;
+        color: #685356;
+      }
+      .action-form {
+        background: #faf7f2;
+        border: 1px solid #e4d6ca;
+        border-radius: 6px;
+        padding: 24px;
+        margin: 20px 0;
+      }
+      .action-form form {
+        max-width: 700px;
+      }
+      .upload-dialog {
+        position: fixed;
+        inset: 0 0 0 auto;
+        margin: 0;
+        height: 100vh;
+        max-height: 100vh;
+        width: 470px;
+        max-width: 100vw;
+        border: 0;
+        padding: 26px;
+        box-shadow: -10px 0 40px #0002;
+        color: #3c252a;
+      }
+      .upload-dialog::backdrop {
+        background: #3c252a55;
+      }
+      .drawer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .drawer-head h2 {
+        margin: 0;
+      }
+      .drawer-head button {
+        font-size: 22px;
+        border: 0;
+      }
+      .upload-item {
+        border-bottom: 1px solid #e4d6ca;
+        padding: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      .upload-item span {
+        display: block;
+        color: #685356;
+      }
+      .file-picker {
+        position: relative;
+        background: #fff;
+        border: 1px solid #ba9161;
+        border-radius: 5px;
+        padding: 12px;
+        cursor: pointer;
+      }
+      .file-picker input {
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+      }
+      .confirmation-dialog::backdrop {
+        background: #3c252a77;
+      }
+      .confirmation-dialog {
+        background: #fff;
+        color: inherit;
+        border: 0;
+        border-radius: 8px;
+        padding: 28px;
+        max-width: 600px;
+        max-height: 85vh;
+        overflow: auto;
+        width: calc(100% - 40px);
+      }
+      .confirmation-dialog button {
+        margin: 6px;
+      }
+      .panel {
+        border: 1px solid #e4d6ca;
+        padding: 24px;
+        border-radius: 6px;
+        margin: 24px 0;
+      }
+      .panel form {
+        margin: 20px 0;
+      }
+      .admin-section summary {
+        cursor: pointer;
+        color: var(--brand-dark);
+        font-size: 18px;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 8px 0;
+      }
+      .admin-section summary:focus-visible,
+      .file-picker:focus-within {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      .discussion-section {
+        margin-top: 24px;
+      }
+      .discussion-section summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding: 10px 0;
+        font-weight: 600;
+      }
+      summary:focus-visible,
+      .report-table-scroll:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      .admin-section > button,
+      .admin-section form > button {
+        margin: 4px 8px 4px 0;
+      }
+      .account-page {
+        max-width: 640px;
+      }
+      .account-page dl {
+        margin: 24px 0 0;
+      }
+      .account-page dt {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .account-page dd {
+        margin: 4px 0 24px;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+      }
+      .reports-page {
+        min-height: 280px;
+      }
+      .report-table-scroll {
+        overflow-x: auto;
+      }
+      .report-selector article {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 12px;
+        border-bottom: 1px solid #e4d6ca;
+      }
+      .a4-report {
+        background: white;
+        max-width: 210mm;
+        padding: 15mm;
+        border: 1px solid #ddd;
+        margin: 30px auto;
+      }
+      .login-page {
+        --login-green: #8a1928;
+        --login-ivory: #faf7f2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 88px 24px 64px;
+        border-top: 4px solid var(--login-green);
+        background: var(--login-ivory);
+        position: relative;
+        font-size: 16px;
+      }
+      .login-language {
+        position: absolute;
+        top: 20px;
+        right: 24px;
+      }
+      .login-language button {
+        background: transparent;
+        border-color: transparent;
+        min-height: 44px;
+      }
+      .login-language button:hover {
+        border-color: var(--login-green);
+      }
+      .login-brand {
+        text-align: center;
+        padding-bottom: 28px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid #e4d6ca;
+      }
+      .login-brand img {
+        width: 200px;
+        max-width: 100%;
+        height: auto;
+        vertical-align: middle;
+      }
+      .login-card {
+        width: 420px;
+        max-width: 100%;
+        background: white;
+        padding: 40px;
+        border: 1px solid #e4d6ca;
+        border-radius: 8px;
+      }
+      .login-card h1 {
+        margin: 0;
+        font-size: 24px;
+        color: #621225;
+      }
+      .login-intro {
+        margin: 8px 0 28px;
+        color: #685356;
+        font-size: 14px;
+      }
+      .login-card label {
+        margin: 0 0 20px;
+        font-size: 14px;
+      }
+      .login-card input {
+        min-height: 48px;
+        margin-top: 8px;
+        border-color: #685356;
+        font-size: 16px;
+      }
+      .login-card :focus-visible,
+      .login-language :focus-visible {
+        outline-color: var(--login-green);
+      }
+      .login-card form button {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 4px;
+      }
+      .login-card form button:hover:not(:disabled) {
+        background: #621225;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .skip-link {
+        position: absolute;
+        top: -100px;
+        z-index: 100;
+        background: white;
+        padding: 14px;
+      }
+      .skip-link:focus {
+        top: 0;
+      }
+      @media (max-width: 1200px) {
+        .sidebar {
+          width: 190px;
+        }
+        .sidebar img {
+          width: 154px;
+        }
+        .workspace {
+          margin-left: 190px;
+          width: calc(100% - 190px);
+        }
+        .expense-columns {
+          grid-template-columns: 1fr 1fr;
+        }
+        .expense-columns > section:last-child {
+          grid-column: 1/-1;
+        }
+        .ticket-actions {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 760px) {
+        .sidebar {
+          display: none;
+          top: 128px;
+          width: 240px;
+        }
+        .sidebar.open {
+          display: flex;
+        }
+        .workspace {
+          margin: 0;
+          width: 100%;
+        }
+        .menu-button {
+          display: block;
+        }
+        .topbar {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          padding: 12px;
+          height: 128px;
+          gap: 8px 12px;
+        }
+        .topbar .toolbar {
+          grid-column: 1 / -1;
+        }
+        .topbar > span {
+          font-size: 12px;
+        }
+        .topbar button {
+          padding: 7px;
+          font-size: 12px;
+        }
+        main#main {
+          padding: 16px 12px 24px;
+        }
+        main#main > section {
+          padding: 16px;
+        }
+        .panel {
+          padding: 16px;
+        }
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+        }
+        .list-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .list-filters {
+          flex-wrap: wrap;
+        }
+        .search-label {
+          min-width: 0;
+          flex-basis: 100%;
+        }
+        .expense-columns {
+          grid-template-columns: 1fr;
+          margin: 20px 0 0;
+        }
+        .expense-columns > section {
+          border-right: 0;
+          border-bottom: 1px solid #e4d6ca;
+          padding: 20px 0;
+        }
+        .expense-columns > section:last-child {
+          grid-column: auto;
+        }
+        .pagination {
+          flex-wrap: wrap;
+        }
+        .status-tabs {
+          gap: 3px;
+        }
+        .status-tabs button {
+          padding: 7px;
+        }
+        .ticket-actions {
+          position: static;
+        }
+        .login-page {
+          padding: 80px 20px 32px;
+        }
+        .login-card {
+          padding: 28px 24px;
+        }
+        .a4-report {
+          padding: 15px;
+        }
+        .amounts {
+          gap: 20px;
+          flex-wrap: wrap;
+        }
+        .ticket-table {
+          border: 0;
+          overflow: visible;
+        }
+        .ticket-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .ticket-table table,
+        .ticket-table tbody {
+          display: block;
+        }
+        .ticket-table tr {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          margin: 12px 0;
+          padding: 12px;
+          gap: 12px;
+        }
+        .ticket-table td {
+          display: block;
+          padding: 0;
+          border: 0;
+          overflow-wrap: anywhere;
+        }
+        .ticket-table td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 12px;
+          color: var(--muted);
+          margin-bottom: 4px;
+        }
+        .ticket-table td:first-child,
+        .ticket-table td:last-child {
+          grid-column: 1 / -1;
+        }
+        .ticket-table td:first-child::before {
+          display: none;
+        }
+        .ticket-table .status {
+          white-space: normal;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 12mm;
+        }
+        body {
+          font-size: 10pt;
+        }
+        .app-shell,
+        main#main > section {
+          background: white;
+        }
+        main#main > section {
+          border: 0;
+          padding: 0;
+        }
+        .report-table-scroll {
+          overflow: visible;
+        }
+        .sidebar,
+        .topbar,
+        .list-heading,
+        .report-selector,
+        .skip-link {
+          display: none !important;
+        }
+        .workspace {
+          margin: 0;
+          width: 100%;
+        }
+        main#main {
+          padding: 0;
+        }
+        .a4-report {
+          border: 0;
+          padding: 0;
+          margin: 0;
+          max-width: none;
+        }
+        tr {
+          break-inside: avoid;
+        }
+        thead {
+          display: table-header-group;
+        }
+        button {
+          display: none !important;
+        }
+      }
+
+      /* Controls that are specific to the offline walkthrough. */
+      .sidebar {
+        gap: 0;
+        overflow: auto;
+      }
+      .sidebar nav button {
+        text-align: left;
+        padding: 12px;
+        border: 0;
+        background: transparent;
+      }
+      .sidebar nav button.active {
+        background: #f9eeea;
+        box-shadow: inset 3px 0 var(--brand);
+        font-weight: 600;
+      }
+      .sidebar .heading {
+        margin: 0;
+      }
+      .sidebar .logo {
+        width: 188px;
+      }
+      .side-foot {
+        margin-top: auto;
+        padding-top: 20px;
+      }
+      .side-foot button {
+        width: 100%;
+        margin-top: 12px;
+      }
+      .topbar {
+        border-bottom: 1px solid var(--line);
+      }
+      .role-label {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .role-label select {
+        width: auto;
+        margin: 0;
+      }
+      .banner {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        margin: 0 0 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .heading {
+        margin-bottom: 20px;
+      }
+      .panel {
+        box-shadow: none;
+      }
+      .page-content > .panel {
+        border: 0;
+        padding: 0;
+        margin: 20px 0;
+      }
+      .page-content > .panel:last-child {
+        margin-bottom: 0;
+      }
+      .expense-columns .panel {
+        border: 0;
+        border-radius: 0;
+        margin: 0;
+        min-width: 0;
+      }
+      .expense-columns .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .expense-columns fieldset {
+        min-width: 0;
+      }
+      .expense-columns .caption {
+        font-size: 12px;
+      }
+      .expense-columns .file {
+        gap: 8px;
+        overflow-wrap: anywhere;
+      }
+      .expense-columns .toolbar {
+        flex-wrap: wrap;
+      }
+      .expense-columns h2 {
+        font-size: 17px;
+      }
+      .expense-columns .expense-card {
+        display: block;
+      }
+      .expense-card strong {
+        display: block;
+      }
+      .expense-card span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .detail-summary h1 {
+        margin: 0;
+      }
+      .detail-summary .amounts {
+        margin-top: 16px;
+      }
+      .detail-summary .amounts small {
+        display: block;
+      }
+      .ticket-actions .toolbar {
+        flex-wrap: wrap;
+      }
+      .ticket-actions {
+        display: block;
+      }
+      .ticket-actions h2 {
+        display: none;
+      }
+      .ticket-actions .caption {
+        margin: 8px 0 0;
+      }
+      .steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .table-wrap table {
+        min-width: 0;
+      }
+      .badge {
+        background: #f9eeea;
+        color: #621225;
+      }
+      .pagination select {
+        margin: 0;
+      }
+      .account-page dt {
+        font-weight: 600;
+      }
+      .account-page dd {
+        margin: 4px 0 24px;
+        font-size: 18px;
+      }
+      .admin-section {
+        margin: 20px 0;
+      }
+      .admin-section summary {
+        cursor: pointer;
+        font-size: 17px;
+        font-weight: 600;
+        padding: 12px 0;
+      }
+      .preview {
+        display: block;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      .skip {
+        position: fixed;
+      }
+      .list-filters .search-label input {
+        margin: 0;
+      }
+      .check input {
+        width: 18px;
+      }
+      .ticket-table td small {
+        display: block;
+      }
+      .ticket-table .link {
+        color: var(--brand-dark);
+      }
+      @media (max-width: 760px) {
+        .sidebar {
+          position: fixed;
+          bottom: 0;
+          z-index: 20;
+          overflow: auto;
+        }
+        .sidebar nav {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        .sidebar.closed nav,
+        .sidebar.closed .side-foot {
+          display: block;
+        }
+        .sidebar nav {
+          display: grid !important;
+        }
+        .mobile-menu {
+          display: block;
+        }
+        .topbar .role-label {
+          grid-column: 1/-1;
+          display: flex;
+          width: 100%;
+        }
+        .role-label select {
+          min-width: 0;
+          flex: 1;
+        }
+        .expense-columns .panel {
+          padding: 20px 0;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .ticket-table table {
+          min-width: 0;
+        }
+        .pagination {
+          justify-content: flex-start;
+        }
+        .table-wrap {
+          overflow: auto;
+        }
+        .banner {
+          margin-bottom: 12px;
+        }
+        .heading {
+          align-items: flex-start;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .page-content {
+          overflow-wrap: anywhere;
+        }
+      }
+      @media print {
+        .sidebar,
+        .topbar,
+        .banner {
+          display: none !important;
+        }
+        .workspace {
+          margin: 0;
+          width: 100%;
+        }
+        .page-content {
+          border: 0 !important;
+        }
+        .report-only {
+          display: block;
+        }
+      }
+    </style>
+    <style>
+      @media screen {
+        .sidebar {
+          color: #fff;
+          background: #651124
+            url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgMzIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KICA8dGl0bGU+5bGx5bKaIMK3IE1vdW50YWluIG1pc3Q8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtaXN0IiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZThiNzZiIiBzdG9wLW9wYWNpdHk9Ii40NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii45NCIgc3RvcC1jb2xvcj0iI2RiOWQ2MyIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHBhdGggaWQ9ImZhciIgZD0iTS0yMCAxNDBMMzQgMTI4TDYyIDE0OUwxMTAgMTY0TDE2NyAyMDRMMjEwIDIxNkwyNDkgMjAxTDI3NCAyMTNMMjgwIDIxOEwzMDQgMjEyTDMxMiAyMTNMMzUwIDIzMkw0MjMgMjA4TDQ2OSAxNjhMNDkxIDE1OEw1MDYgMTM3TDUzOSAxMjlMNTYzIDE0M0w1NzQgMTQwTDYwNiAxNTRMNjUwIDEyMUw2NzcgMTEwTDY5OSA5M0w3MTIgOTVMNzI5IDc3TDc0MiA3OUw3NjggNTFMNzgwIDYwTDc5NCA2MEw4MzAgOTZMODM3IDk0TDg3MyAxMzBMODg2IDEyN0w5MDQgMTQ1TDk1MCAxNDBMOTgyIDE1OVYzNjBILTIwWiIvPgogICAgPHBhdGggaWQ9Im1pZGRsZSIgZD0iTS0yMCA5MEwxMCAxMTNMNDEgMTIxTDY3IDE0MkwxMDggMTU4TDEyOSAxNzRMMTU4IDE3OUwxODAgMjA0TDIyMiAyMjFMMjYxIDI1MEwzMDkgMjYwTDMzOSAyNTFMMzkwIDI2MEw0NTcgMjQ4TDQ5OCAyMzdMNTM5IDIwN0w1ODcgMTk3TDYxOSAxNjFMNjQ4IDE1M0w2NzYgMTgzTDcxMyAxOTBMNzM3IDIxNEw3NjEgMjA1TDc5MCAxODNMODA2IDE4N0w4NDIgMTUwTDg2MyAxMzZMODgyIDE0MEw5MjAgMTIxTDk1NyA4N0w5ODUgNzFWMzYwSC0yMFoiLz4KICAgIDxwYXRoIGlkPSJuZWFyIiBkPSJNLTIwIDE3NVEyMyAxNjMgMTA2IDIxNFQyNjQgMjgyVDQwOCAyOTNRNDU3IDI5MiA1NTAgMjc5VDcxMCAyMzdRNzQ3IDIxNiA3NzggMjI2UTgyMCAyNDEgODcwIDIwN1Q5ODUgMTYyIi8+CiAgICA8ZyBpZD0icmlkZ2VzIj4KICAgICAgPHVzZSBocmVmPSIjbmVhciIvPjx1c2UgaHJlZj0iI25lYXIiIHk9IjUiLz48dXNlIGhyZWY9IiNuZWFyIiB5PSIxMCIvPgogICAgICA8dXNlIGhyZWY9IiNuZWFyIiB5PSIxNSIvPjx1c2UgaHJlZj0iI25lYXIiIHk9IjIwIi8+PHVzZSBocmVmPSIjbmVhciIgeT0iMjUiLz4KICAgIDwvZz4KICAgIDxwYXRoIGlkPSJiaXJkIiBkPSJNMCAwUTktMSAxNSA1UTIxLTMgMzMtNlExOSAxIDE1IDEwUTEwIDMgMCAwIiBmaWxsPSIjZjRjZThiIi8+CiAgICA8ZyBpZD0iY2xvdWQiIHN0cm9rZT0iI2ViYmM3NyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMSI+CiAgICAgIDxwYXRoIGQ9Ik0wIDU0SDE0N0MxODEgNTQgMTc1IDE5IDE1NCAxOUMxNTItNCAxMTktNyAxMTEgMTVDMTAwIDYgODIgMTggODcgMzJINTdDNDUgMzIgNDEgNDQgNTYgNDRIMTM1QzE1MCA0NCAxNTIgMzEgMTM5IDMxSDExNkMxMDEgMzEgMTAwIDQxIDEwOSA0MSIvPgogICAgICA8cGF0aCBkPSJNMTkzIDQzSDE2N003OCAyM0gzM00xNjMgNTRIMjM5TTY4IDY0SDE4Mk0xMDMgNjlIMTM4Ii8+CiAgICA8L2c+CiAgPC9kZWZzPgogIDxnIG9wYWNpdHk9Ii43MiI+CiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxMTIiIHI9IjUzIiBmaWxsPSJ1cmwoI21pc3QpIiBzdHJva2U9IiNlYWIyNjMiLz4KICAgIDx1c2UgaHJlZj0iI2Nsb3VkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxODIgMTEzKSBzY2FsZSguNTcpIi8+CiAgICA8dXNlIGhyZWY9IiNjbG91ZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTc5IDEpIHNjYWxlKC0xIC45NikiLz4KICAgIDx1c2UgaHJlZj0iI2Nsb3VkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMCAyNykgc2NhbGUoLjk0KSIvPgogICAgPHVzZSBocmVmPSIjYmlyZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTM4IDUxKSBzY2FsZSguNjQpIi8+CiAgICA8dXNlIGhyZWY9IiNiaXJkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NzggNDIpIHNjYWxlKC45KSIvPgogICAgPHVzZSBocmVmPSIjYmlyZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjE4IDI2KSBzY2FsZSguNDUpIi8+CiAgICA8dXNlIGhyZWY9IiNmYXIiIGZpbGw9InVybCgjbWlzdCkiIHN0cm9rZT0iI2VkYmI3MiIgc3Ryb2tlLXdpZHRoPSIuOCIvPgogICAgPHVzZSBocmVmPSIjbWlkZGxlIiBmaWxsPSJ1cmwoI21pc3QpIiBzdHJva2U9IiNmMWM4ODkiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8ZyBzdHJva2U9IiNlNWI0NzIiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iLjc1Ij4KICAgICAgPHVzZSBocmVmPSIjcmlkZ2VzIi8+PHVzZSBocmVmPSIjcmlkZ2VzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTYgMzApIHNjYWxlKDEuMDU1IDEpIi8+CiAgICAgIDx1c2UgaHJlZj0iI3JpZGdlcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTMwIDYwKSBzY2FsZSgxLjEwIDEpIi8+CiAgICAgIDx1c2UgaHJlZj0iI3JpZGdlcyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA5MCkiLz4KICAgICAgPHVzZSBocmVmPSIjcmlkZ2VzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNjAgMTIwKSBzY2FsZSgxLjEgMSkiLz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPgo=")
+            no-repeat bottom 128px left / 100% 132px;
+          border: 0;
+        }
+        .sidebar .logo {
+          max-width: 95%;
+          height: auto;
+        }
+        .sidebar .sidebar-caption,
+        .sidebar .side-foot {
+          color: #ffebc7;
+        }
+        .sidebar .sidebar-caption {
+          border-top: 1px solid #a55b53;
+          margin-top: 20px;
+          padding-top: 15px;
+        }
+        .sidebar nav button {
+          color: #fff;
+          font-weight: 600;
+        }
+        .sidebar nav button:hover {
+          background: #841d31;
+        }
+        .sidebar nav button.active {
+          background: #fff0d6;
+          color: #711426;
+          box-shadow: none;
+        }
+        .sidebar button:focus-visible {
+          outline-color: #ffe3aa;
+        }
+        .side-foot button {
+          background: #fff0d6;
+          color: #651124;
+          border: 0;
+        }
+        .topbar {
+          background: #fffcf7;
+        }
+        body,
+        .app-shell,
+        .workspace {
+          background: #faf7f2;
+        }
+        .page-content {
+          background: white;
+          border-radius: 8px;
+        }
+        main h1 {
+          font:
+            600 clamp(24px, 2.1vw, 31px)/1.3 Georgia,
+            serif;
+          color: #421b24;
+        }
+        .banner {
+          font-size: 14px;
+          color: #6c5054;
+        }
+        .role-label {
+          min-width: 0;
+        }
+        .role-label select {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .role-label select,
+        .ticket-table .link {
+          font-weight: 600;
+        }
+        .ticket-table th {
+          background: #f7f1e9;
+          color: #321c22;
+        }
+        @media (min-width: 761px) {
+          .ticket-table td,
+          .ticket-table th {
+            padding-inline: 9px;
+            overflow-wrap: normal;
+          }
+          .ticket-table td:first-child {
+            min-width: 145px;
+            overflow-wrap: anywhere;
+          }
+          .ticket-table td:last-child button {
+            white-space: nowrap;
+          }
+          .ticket-table td:nth-child(2) {
+            min-width: 120px;
+          }
+        }
+        .ticket-table .link {
+          text-align: left;
+          color: #8a1928;
+        }
+        .status-tabs button.active {
+          background: #f9eaea;
+        }
+        .sidebar .heading {
+          min-height: 50px;
+        }
+        .sidebar .heading img {
+          margin: auto;
+        }
+        .sidebar .side-foot {
+          padding: 16px 0 5px;
+        }
+        .sidebar nav button {
+          min-height: 44px;
+        }
+        .sidebar .side-foot button {
+          font-weight: 600;
+        }
+        .muted,
+        .caption {
+          color: #685356;
+        }
+        @media (max-width: 760px) {
+          .role-label select {
+            max-width: 100%;
+            font-size: 14px;
+          }
+          .role-label {
+            width: 100%;
+            flex-wrap: wrap;
+          }
+          .sidebar .heading {
+            width: 100%;
+          }
+          .sidebar.open {
+            z-index: 40;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside id="sidebar" class="sidebar">
+      <div class="heading" style="margin: 0">
+        <img
+          class="logo"
+          alt="FACET · 棱光珠宝"
+          src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzggNjQiPgogIDx0aXRsZT5GQUNFVCDCtyDmo7HlhYnnj6Dlrp08L3RpdGxlPgogIDxwYXRoIGZpbGw9IiM5MDE3MjkiIGQ9Ik0xMyAxaDM4bDEyIDEydjM4TDUxIDYzSDEzTDEgNTFWMTNaIi8+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJjYjhkIiBkPSJNMTQuNSA1aDM1bDkuNSA5LjV2MzVMNDkuNSA1OWgtMzVMNSA0OS41di0zNVoiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmUzYWEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDAgMzIgMzIpIiBkPSJNMzIgMTJDMjEgMTggMjUgMjIgMzIgMjlDMzkgMjIgNDMgMTggMzIgMTJaTTE3IDE3UTE1IDI4IDI3IDI3UTI4IDE1IDE3IDE3WiIvPgogICAgPHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoOTAgMzIgMzIpIiBkPSJNMzIgMTJDMjEgMTggMjUgMjIgMzIgMjlDMzkgMjIgNDMgMTggMzIgMTJaTTE3IDE3UTE1IDI4IDI3IDI3UTI4IDE1IDE3IDE3WiIvPgogICAgPHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDMyIDMyKSIgZD0iTTMyIDEyQzIxIDE4IDI1IDIyIDMyIDI5QzM5IDIyIDQzIDE4IDMyIDEyWk0xNyAxN1ExNSAyOCAyNyAyN1EyOCAxNSAxNyAxN1oiLz4KICAgIDxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDI3MCAzMiAzMikiIGQ9Ik0zMiAxMkMyMSAxOCAyNSAyMiAzMiAyOUMzOSAyMiA0MyAxOCAzMiAxMlpNMTcgMTdRMTUgMjggMjcgMjdRMjggMTUgMTcgMTdaIi8+CiAgPC9nPgogIDxwYXRoIGZpbGw9IiNmZmUzYWEiIGQ9Im0zMiAyNiA2IDYtNiA2LTYtNnoiLz4KICA8ZyBmaWxsPSIjZmZlM2FhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU29uZ3RpIFNDLFNpbVN1bixzZXJpZiI+CiAgICA8dGV4dCB4PSIxNTciIHk9IjMxIiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjI5IiBsZXR0ZXItc3BhY2luZz0iNyI+5qOx5YWJ54+g5a6dPC90ZXh0PgogICAgPHRleHQgeD0iMTU4IiB5PSI1NiIgZm9udC1zaXplPSIxOCIgbGV0dGVyLXNwYWNpbmc9IjEwIj5GQUNFVDwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo="
+        />
+      </div>
+      <div class="sidebar-caption">Reimbursements</div>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="side-foot">
+        Offline demo<br />Fictional data only<br /><button
+          id="reset"
+          class="full"
+          style="margin-top: 12px"
+        >
+          Reset sample data
+        </button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button
+          class="mobile-menu menu-button"
+          id="menu"
+          aria-expanded="false"
+          aria-controls="navigation"
+        >
+          Menu</button
+        ><span
+          ><strong>Reimbursements</strong><br /><small
+            id="identity"
+          ></small></span
+        ><label class="role-label"
+          >Explore as
+          <select id="actor" aria-label="Demo user"></select
+        ></label>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <dialog id="preview">
+      <div class="heading">
+        <h2>Attachment preview</h2>
+        <button id="close-preview">Close</button>
+      </div>
+      <div id="preview-body"></div>
+    </dialog>
+    <script>
+      "use strict";
+      // A deliberately separate client-only simulator. No application API, credentials or real records.
+      const STORE = "facet-reimbursement-walkthrough-v1";
+      const users = [
+        {
+          id: 1,
+          name: "demo_requester · Applicant",
+          role: "Employee",
+          dept: "Design",
+        },
+        {
+          id: 2,
+          name: "demo_head · Department Head",
+          role: "Department Head",
+          dept: "Design",
+        },
+        { id: 3, name: "demo_hr · HR", role: "HR", dept: "People" },
+        {
+          id: 4,
+          name: "demo_accounting · Accounting",
+          role: "Accounting",
+          dept: "Finance",
+        },
+        {
+          id: 5,
+          name: "demo_director · Executive",
+          role: "Executive",
+          dept: "Management",
+        },
+        {
+          id: 6,
+          name: "demo_cashier · Low-value payout",
+          role: "Payout low",
+          dept: "Finance",
+        },
+        {
+          id: 7,
+          name: "demo_treasury · High-value payout",
+          role: "Payout high",
+          dept: "Finance",
+        },
+        {
+          id: 8,
+          name: "demo_arranger · Arranger",
+          role: "Arranger",
+          dept: "Operations",
+        },
+        {
+          id: 9,
+          name: "demo_studio · Atelier applicant",
+          role: "Employee",
+          dept: "Atelier",
+        },
+      ];
+      const kinds = ["Others", "Trip / Car", "Commuting"],
+        statuses = [
+          "Draft",
+          "Returned",
+          "Pending approval",
+          "Awaiting payment",
+          "Payment in progress",
+          "Paid",
+        ];
+      const $ = (s) => document.querySelector(s),
+        esc = (v) =>
+          String(v ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+      const money = (c) =>
+        "HKD " +
+        (c / 100).toLocaleString("en-HK", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      function day() {
+        const parts = new Intl.DateTimeFormat("en", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        return ["year", "month", "day"]
+          .map((k) => parts.find((p) => p.type === k).value)
+          .join("");
+      }
+      const date = () => day().replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+      const user = (id) => users.find((u) => u.id === Number(id)),
+        stamp = () =>
+          new Date().toLocaleString("en-HK", { timeZone: "Asia/Hong_Kong" });
+      let state,
+        actor = 1,
+        view = "mine",
+        selected = null,
+        query = "",
+        statusFilter = "",
+        page = 1,
+        selectedReport = null,
+        toastTimer,
+        urls = new Map();
+      function freshTicket(id, owner = 1) {
+        return {
+          id,
+          number: day() + "-" + id,
+          owner,
+          dept: user(owner).dept,
+          title: "",
+          kind: "Others",
+          arranger: 8,
+          status: "Draft",
+          lines: [
+            {
+              description: "",
+              merchant: "",
+              date: date(),
+              currency: "HKD",
+              amount: 0,
+              rate: 1,
+            },
+          ],
+          files: [],
+          tasks: [],
+          history: [],
+          comments: [],
+          revision: 1,
+          signature: null,
+          payments: [],
+          approved: null,
+          week: null,
+          correction: null,
+          reviewers: [],
+        };
+      }
+      function total(t) {
+        return t.lines.reduce(
+          (s, l) =>
+            s +
+            Math.round(
+              Number(l.amount || 0) *
+                Number(l.currency === "HKD" ? 1 : l.rate || 0) *
+                100,
+            ),
+          0,
+        );
+      }
+      function makeTasks(t) {
+        const first =
+          t.kind === "Others"
+            ? ["Department Head", 2]
+            : t.kind === "Trip / Car"
+              ? ["HR", 3]
+              : ["Arranger", t.arranger];
+        return [
+          first,
+          ["Accounting", 4],
+          ["Executive", 5],
+          ["Final Accounting", 4],
+        ].map(([node, who]) => ({
+          node,
+          who,
+          done: node === "Department Head" && t.owner === who,
+          stamp: null,
+          carried: false,
+        }));
+      }
+      function activeTasks(t) {
+        if (t.status !== "Pending approval") return [];
+        const initial = t.tasks.slice(0, 2).filter((x) => !x.done);
+        return initial.length
+          ? initial
+          : t.tasks
+              .slice(2)
+              .filter((x) => !x.done)
+              .slice(0, 1);
+      }
+      function note(t, text) {
+        t.revision++;
+        t.history.push({ time: stamp(), actor: user(actor).name, text });
+      }
+      function notify(t, text, recipients) {
+        for (const recipient of new Set(recipients))
+          state.notices.unshift({
+            id: ++state.noticeId,
+            ticket: t.id,
+            recipient,
+            text,
+            time: stamp(),
+            read: false,
+          });
+      }
+      function seed() {
+        state = {
+          tickets: [],
+          reports: [],
+          notices: [],
+          noticeId: 0,
+          counters: { [day()]: 7 },
+          nextId: 8,
+          threshold: 100000,
+        };
+        const titles = [
+          "Office stationery",
+          "Customer visit transport",
+          "Monthly commuting correction",
+          "Sample cash reimbursement",
+          "Bank transfer awaiting settlement",
+          "Paid courier expense",
+          "Operations sample claim",
+        ];
+        for (let i = 1; i <= 7; i++) {
+          const t = freshTicket(i, i === 7 ? 9 : 1);
+          t.title = titles[i - 1];
+          t.lines[0] = {
+            description: t.title,
+            merchant: "Sample supplier",
+            date: date(),
+            currency: "HKD",
+            amount: [480, 1250, 320, 500, 1600, 230, 350][i - 1],
+            rate: 1,
+          };
+          t.kind = i === 2 ? "Trip / Car" : i === 3 ? "Commuting" : "Others";
+          t.files = [
+            {
+              id: i,
+              name: "sample-receipt-" + i + ".pdf",
+              type: "application/pdf",
+              size: 2400,
+              active: true,
+              sample: true,
+            },
+          ];
+          t.tasks = makeTasks(t);
+          t.reviewers = t.tasks.map((x) => x.who);
+          t.history.push({
+            time: stamp(),
+            actor: "Demo setup",
+            text: "Synthetic claim prepared for exploration.",
+          });
+          if (i === 2) t.status = "Pending approval";
+          if (i === 3) {
+            t.status = "Returned";
+            t.tasks[1].done = true;
+            t.tasks[1].stamp = stamp();
+            t.correction = {
+              field: "lines",
+              node: "Arranger",
+              reason: "Please correct the monthly fare.",
+            };
+          }
+          if (i >= 4 && i <= 6) {
+            t.status =
+              i === 4
+                ? "Awaiting payment"
+                : i === 5
+                  ? "Payment in progress"
+                  : "Paid";
+            t.approved = total(t);
+            t.tasks.forEach((x) => {
+              x.done = true;
+              x.stamp = stamp();
+            });
+            if (i >= 5) t.signature = "SAMPLE-PAPER";
+            if (i === 5)
+              t.payments.push({
+                who: 7,
+                method: "Bank transfer",
+                status: "Pending",
+                reference: "DEMO-TRANSFER",
+                amount: t.approved,
+              });
+            if (i === 6)
+              t.payments.push({
+                who: 6,
+                method: "Cash",
+                status: "Succeeded",
+                reference: "DEMO-CASH",
+                amount: t.approved,
+              });
+          }
+          state.tickets.push(t);
+        }
+        notify(state.tickets[1], "Review required", [3, 4]);
+        notify(
+          state.tickets[2],
+          "Returned: please correct the monthly fare",
+          [1],
+        );
+        notify(state.tickets[3], "Ready for payment", [1, 4, 6]);
+        save();
+      }
+      function save() {
+        try {
+          localStorage.setItem(STORE, JSON.stringify(state));
+        } catch {
+          /* File:// storage can be disabled; the demo still works in memory. */
+        }
+      }
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORE));
+        if (
+          stored &&
+          Array.isArray(stored.tickets) &&
+          Array.isArray(stored.reports) &&
+          Array.isArray(stored.notices) &&
+          stored.counters
+        )
+          state = stored;
+        else seed();
+      } catch {
+        seed();
+      }
+      function say(text) {
+        $("#message").textContent = text;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($("#message").textContent = ""), 6000);
+      }
+      function canView(t) {
+        return (
+          t.owner === actor ||
+          t.reviewers.includes(actor) ||
+          (t.dept === "Design" && user(actor).role === "Accounting") ||
+          (t.dept === "Design" &&
+            ["Awaiting payment", "Payment in progress", "Paid"].includes(
+              t.status,
+            ) &&
+            user(actor).role.startsWith("Payout"))
+        );
+      }
+      const editable = (t) =>
+          t.owner === actor && ["Draft", "Returned"].includes(t.status),
+        allowed = (t, field) =>
+          editable(t) &&
+          (!t.correction ||
+            t.correction.field === field ||
+            t.correction.field === "all");
+      const payout = (t) =>
+        (t.approved ?? total(t)) <= state.threshold ? 6 : 7;
+      function snapshots(week) {
+        if (!week) return;
+        for (const who of [6, 7]) {
+          const rows = state.tickets
+            .filter((t) => t.week === week && t.batchOperator === who)
+            .map((t) => ({
+              number: t.number,
+              title: t.title,
+              claimant: user(t.owner).name,
+              amount: t.approved ?? total(t),
+              status: t.status,
+              signature: t.signature || "________________",
+            }));
+          if (
+            !rows.length &&
+            !state.reports.some((r) => r.week === week && r.who === who)
+          )
+            continue;
+          state.reports.push({
+            id: state.reports.length + 1,
+            week,
+            who,
+            version:
+              state.reports.filter((r) => r.week === week && r.who === who)
+                .length + 1,
+            rows,
+            time: stamp(),
+          });
+        }
+      }
+      function render() {
+        save();
+        $("#actor").innerHTML = users
+          .map(
+            (u) =>
+              `<option value="${u.id}" ${u.id === actor ? "selected" : ""}>${esc(u.name)}</option>`,
+          )
+          .join("");
+        $("#identity").textContent =
+          user(actor).role + " · " + user(actor).dept;
+        const unread = state.notices.filter(
+          (n) => n.recipient === actor && !n.read,
+        ).length;
+        const nav = [
+          ["mine", "My reimbursements"],
+          ["all", "Authorized reimbursements"],
+          ["review", "To review"],
+          ...(user(actor).role === "Accounting"
+            ? [["accounting", "Accounting"]]
+            : []),
+          ...(["Accounting", "Payout low", "Payout high"].includes(
+            user(actor).role,
+          )
+            ? [["reports", "Weekly reports"]]
+            : []),
+          ["notices", "Notifications (" + unread + ")"],
+          ...(["Accounting", "Executive"].includes(user(actor).role)
+            ? [["analytics", "Analytics"]]
+            : []),
+          ...(user(actor).role === "Accounting"
+            ? [["admin", "Administration"]]
+            : []),
+          ["account", "My account"],
+          ["guide", "Demo guide"],
+        ];
+        $("#navigation").innerHTML = nav
+          .map(
+            ([key, title]) =>
+              `<button data-nav="${key}" class="${view === key ? "active" : ""}" ${view === key ? 'aria-current="page"' : ""}>${esc(title)}</button>`,
+          )
+          .join("");
+        const banner =
+          '<div class="banner"><strong>Offline walkthrough</strong> · Switch roles with Explore as. Use fictional data only.</div>';
+        let content = "";
+        const t = state.tickets.find((x) => x.id === selected);
+        if (t && canView(t)) content = detail(t);
+        else {
+          selected = null;
+          content =
+            view === "notices"
+              ? inbox()
+              : view === "reports"
+                ? reports()
+                : view === "analytics"
+                  ? analytics()
+                  : view === "admin"
+                    ? admin()
+                    : view === "account"
+                      ? account()
+                      : view === "guide"
+                        ? guide()
+                        : list();
+        }
+        $("#main").innerHTML =
+          banner +
+          '<section class="page-content">' +
+          content +
+          "</section>" +
+          "<footer>FACET FINE JEWELLERY · Standalone feature demonstration · Sample dates use Asia/Hong_Kong</footer>";
+      }
+      function badge(s) {
+        return `<span class="badge ${s === "Returned" ? "returned" : s === "Paid" ? "paid" : ""}">${esc(s)}</span>`;
+      }
+      function list() {
+        let rows = state.tickets.filter(canView);
+        if (view === "mine") rows = rows.filter((t) => t.owner === actor);
+        if (view === "review")
+          rows = rows.filter((t) =>
+            activeTasks(t).some((a) => a.who === actor),
+          );
+        if (view === "accounting")
+          rows = rows.filter((t) => t.dept === "Design");
+        rows = rows.filter(
+          (t) =>
+            (!statusFilter || t.status === statusFilter) &&
+            `${t.number} ${t.title} ${t.kind} ${user(t.owner).name}`
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        );
+        const count = rows.length;
+        page = Math.min(page, Math.max(1, Math.ceil(count / pageSize)));
+        rows = rows.slice((page - 1) * pageSize, page * pageSize);
+        return `<div class="heading"><div><h1>${esc({ mine: "My reimbursements", all: "Authorized reimbursements", review: "To review", accounting: "Accounting" }[view] || "Reimbursements")}</h1><p class="muted">Create, track and review expense claims.</p></div><button class="primary" data-action="new">+ New reimbursement</button></div><section class="panel"><div class="filters"><input id="search" aria-label="Search reimbursements" placeholder="Search number, title, type or claimant" value="${esc(query)}"><select id="status" aria-label="Filter status"><option value="">All statuses</option>${statuses.map((s) => `<option ${s === statusFilter ? "selected" : ""}>${s}</option>`).join("")}</select><button data-action="filter">Apply</button><button data-action="clearfilter">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Reimbursement</th><th>Claimant</th><th>Type</th><th>Claimed</th><th>Status</th><th>Current step</th></tr></thead><tbody>${rows
+          .map(
+            (t) =>
+              `<tr><td><button class="link" data-open="${t.id}"><strong>${esc(t.number)}</strong><br>${esc(t.title || "Untitled draft")}</button></td><td>${esc(user(t.owner).name)}</td><td>${t.kind}</td><td class="amount">${money(total(t))}</td><td>${badge(t.status)}</td><td>${esc(
+                t.status === "Pending approval"
+                  ? activeTasks(t)
+                      .map((x) => x.node)
+                      .join(" + ")
+                  : t.status === "Returned"
+                    ? "Applicant correction"
+                    : t.status === "Awaiting payment"
+                      ? user(payout(t)).role
+                      : t.status === "Payment in progress"
+                        ? "Record settlement"
+                        : "—",
+              )}</td></tr>`,
+          )
+          .join(
+            "",
+          )}</tbody></table></div>${!count ? '<p class="empty">No matching reimbursements.</p>' : ""}<div class="toolbar" style="margin-top:16px"><span>${count} records · Page ${page}</span><button data-action="prev" ${page === 1 ? "disabled" : ""}>Previous</button><button data-action="next" ${page * pageSize >= count ? "disabled" : ""}>Next</button></div></section>`;
+      }
+      function detail(t) {
+        const ed = editable(t),
+          pending = activeTasks(t),
+          canPay = actor === payout(t) && t.dept === "Design",
+          canSettle = t.payments.some(
+            (p) => p.status === "Pending" && p.who === actor,
+          ),
+          canAccount = actor === 4 && t.dept === "Design";
+        return `<div class="heading"><div><button data-action="back">← Back to list</button><h1 style="margin-top:12px">${esc(t.number)}</h1><span>${esc(user(t.owner).name)} · ${esc(t.dept)} · ${badge(t.status)}</span></div><div><strong>${money(total(t))}</strong><br><small>Approved: ${t.approved === null ? "—" : money(t.approved)}</small></div></div>${t.correction ? `<div class="notice"><strong>Return reason:</strong> ${esc(t.correction.reason)}<br>Allowed correction: ${esc(t.correction.field)}. Other fields are locked.</div>` : ""}<form id="claim-form"><div class="grid"><section class="panel"><h2>Claim details</h2><div class="form-grid"><label class="wide">Title<input name="title" maxlength="120" value="${esc(t.title)}" ${allowed(t, "title") ? "" : "disabled"}></label><label>Type<select name="kind" ${allowed(t, "type") ? "" : "disabled"}>${kinds.map((k) => `<option ${k === t.kind ? "selected" : ""}>${k}</option>`).join("")}</select></label><label>Arranger (Commuting)<select name="arranger" ${allowed(t, "arranger") ? "" : "disabled"}>${users
+          .filter((u) => u.id !== t.owner)
+          .map(
+            (u) =>
+              `<option value="${u.id}" ${u.id === t.arranger ? "selected" : ""}>${esc(u.name)}</option>`,
+          )
+          .join(
+            "",
+          )}</select></label></div><h3>Expenses</h3>${t.lines.map((l, i) => `<fieldset class="line" ${allowed(t, "lines") ? "" : "disabled"} style="border:0;padding:12px 0"><legend>Expense ${i + 1}</legend><div class="form-grid"><label>Date<input type="date" name="date-${i}" value="${esc(l.date)}"></label><label>Merchant / payee<input name="merchant-${i}" value="${esc(l.merchant)}"></label><label class="wide">Description<input name="description-${i}" value="${esc(l.description)}"></label><label>Currency<select name="currency-${i}">${["HKD", "USD", "CNY"].map((c) => `<option ${c === l.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Original amount<input type="number" min="0" max="9999999" step="0.01" name="amount-${i}" value="${l.amount}"></label><label>HKD exchange rate<input type="number" min="0.000001" step="any" name="rate-${i}" value="${l.rate}"></label></div></fieldset>`).join("")}${allowed(t, "lines") ? '<button type="button" data-action="addline">+ Add expense</button>' : ""}<p class="caption">HKD totals are calculated on save. The live application additionally validates exchange-rate evidence.</p></section><section class="panel"><h2>Attachments</h2><p class="caption">Use sample files only. Local previews last until the page closes; reload retains filenames, not file bytes. This demo does not perform server content validation.</p>${t.files.map((f) => `<div class="file"><div><strong>${esc(f.name)}</strong><small>${f.active ? "Ready" : "Retained original"}${f.replaces ? " · replaces #" + f.replaces : ""}</small></div><div class="toolbar"><button type="button" data-preview="${f.id}">Preview</button>${f.active && allowed(t, "attachments") ? `<button type="button" data-replace="${f.id}">Replace</button>${t.status === "Draft" ? `<button type="button" data-remove="${f.id}">Remove</button>` : ""}` : ""}</div></div>`).join("")}${allowed(t, "attachments") ? '<label style="margin-top:16px">Add files · images, PDF or DOCX · up to 10 MB<input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.bmp,.pdf,.docx"></label>' : ""}<h3>Discussion</h3>${t.comments.map((c) => `<p><strong>${esc(c.actor)}:</strong> ${esc(c.text)}</p>`).join("")}${t.status !== "Paid" ? '<label>Comment<textarea id="comment" rows="2" maxlength="1000"></textarea></label><button type="button" data-action="comment" style="margin-top:8px">Post comment</button>' : ""}</section></div><section class="panel"><h2>Review tasks</h2><div class="steps">${t.tasks.length ? t.tasks.map((x) => `<div class="step ${pending.includes(x) ? "current" : ""}"><strong>${x.node}</strong><span>${esc(user(x.who).name)}</span><p>${x.done ? "Approved" : pending.includes(x) ? "Pending" : "Waiting"}</p><small>${x.carried ? "Carried forward · " : ""}${esc(x.stamp || "")}</small></div>`).join("") : "<p>Tasks are assigned on submission.</p>"}</div></section><section class="panel"><h2>Available actions</h2><div class="toolbar">${ed ? `<button type="submit">Save draft</button><button type="button" class="primary" data-action="submit">${t.status === "Returned" ? "Resubmit" : "Submit"}</button>${t.status === "Draft" ? '<button type="button" class="danger" data-action="delete">Delete draft</button>' : ""}` : ""}${pending
+          .filter((x) => x.who === actor)
+          .map(
+            (x) =>
+              `<button type="button" class="primary" data-approve="${esc(x.node)}">${x.node === "Final Accounting" ? "Confirm ready" : "Approve"} · ${x.node}</button><button type="button" data-return="${esc(x.node)}">Return for correction</button>`,
+          )
+          .join(
+            "",
+          )}${t.status === "Awaiting payment" && canAccount ? `<button type="button" data-action="signature">${t.signature ? "Signature verified" : "Verify paper signature"}</button><button type="button" data-action="allocate">Allocate / roll over</button><button type="button" data-action="adjust">Accounting correction</button>` : ""}${t.status === "Awaiting payment" && canPay ? '<button type="button" class="primary" data-action="payment">Record payment attempt</button>' : ""}${t.status === "Payment in progress" && canSettle ? '<button type="button" class="primary" data-action="success">Record successful settlement</button><button type="button" data-action="failure">Record failed settlement</button>' : ""}${!ed && !pending.some((x) => x.who === actor) && !canAccount && !canPay && !canSettle ? '<p class="muted">Switch demo user to the current handler to continue.</p>' : ""}</div><p class="caption">Payment records are simulated. No bank connection or money transfer exists in this demo.</p>${t.signature ? `<p>Paper signature: ${esc(t.signature)}</p>` : ""}${t.week ? `<p>Payment week: ${esc(t.week)} · ${esc(user(t.batchOperator).name)}</p>` : ""}${t.payments.map((p) => `<p>${esc(p.method)} · ${esc(p.status)} · ${money(p.amount)} · ${esc(p.reference)}</p>`).join("")}</section></form><section class="panel"><h2>History</h2><ol class="history">${t.history.map((h) => `<li><strong>${esc(h.text)}</strong><br><small>${esc(h.time)} · ${esc(h.actor)}</small></li>`).join("")}</ol></section>`;
+      }
+      function inbox() {
+        const notices = state.notices.filter((n) => n.recipient === actor);
+        return `<div class="heading"><h1>Notifications</h1><button data-action="readall">Mark all read</button></div><section class="panel">${notices.map((n) => `<div class="file"><div>${n.read ? "" : "● "}<strong>${esc(n.text)}</strong><br><small>${esc(n.time)}</small></div><button data-notice="${n.id}">Open claim</button></div>`).join("") || "<p>No notifications for this demo user yet.</p>"}</section>`;
+      }
+      function reports() {
+        if (
+          !["Accounting", "Payout low", "Payout high"].includes(
+            user(actor).role,
+          )
+        )
+          return "<h1>Reports</h1><p>Choose Accounting or a payout operator.</p>";
+        const available = state.reports.filter(
+            (r) => actor === 4 || r.who === actor,
+          ),
+          r = available.find((x) => x.id === selectedReport);
+        return `<div class="heading"><div><h1>Weekly reports</h1><p>Allocate a ready claim from Accounting to create a report.</p></div>${r ? '<button class="primary" data-action="print">Print / Save as PDF</button>' : ""}</div><section class="panel no-print"><div class="toolbar">${
+          available
+            .slice()
+            .reverse()
+            .map(
+              (x) =>
+                `<button data-report="${x.id}">${esc(x.week)} · ${esc(user(x.who).role)} · v${x.version}</button>`,
+            )
+            .join("") || "<p>No weekly batches yet.</p>"
+        }</div></section>${r ? `<article class="panel report-only"><h2>FACET FINE JEWELLERY</h2><h3>Weekly payment report · ${esc(r.week)} · v${r.version}</h3><p>Operator: ${esc(user(r.who).name)}</p><p>Collect and return paper acknowledgement records.</p><div class="table-wrap"><table><thead><tr><th>Claim</th><th>Claimant</th><th>Approved HKD</th><th>Status</th><th>Paper signature</th></tr></thead><tbody>${r.rows.map((x) => `<tr><td>${esc(x.number)}<br>${esc(x.title)}</td><td>${esc(x.claimant)}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${esc(x.signature)}</td></tr>`).join("")}</tbody></table></div><h3>Total ${money(r.rows.reduce((a, x) => a + x.amount, 0))}</h3><p>${esc(r.time)} · Synthetic demo report</p></article>` : ""}`;
+      }
+      function analytics() {
+        if (![4, 5].includes(actor))
+          return "<h1>Analytics</h1><p>Choose Accounting or Executive.</p>";
+        const rows = state.tickets.filter(
+            (t) => actor === 5 || t.dept === "Design",
+          ),
+          sum = (r, f) => r.reduce((s, t) => s + f(t), 0);
+        return `<div class="heading"><div><h1>Analytics</h1><p>${actor === 5 ? "Company-wide sample data" : "Authorized department: Design"}</p></div></div><section class="panel"><div class="metrics">${[
+          ["Claims", rows.length],
+          ["Claimed", money(sum(rows, total))],
+          ["Approved", money(sum(rows, (t) => t.approved || 0))],
+          [
+            "Paid",
+            money(
+              sum(
+                rows.filter((t) => t.status === "Paid"),
+                (t) => t.approved || 0,
+              ),
+            ),
+          ],
+          [
+            "Unpaid",
+            money(
+              sum(
+                rows.filter((t) =>
+                  ["Awaiting payment", "Payment in progress"].includes(
+                    t.status,
+                  ),
+                ),
+                (t) => t.approved || 0,
+              ),
+            ),
+          ],
+        ]
+          .map(
+            ([name, value]) =>
+              `<div class="metric"><small>${name}</small><strong>${value}</strong></div>`,
+          )
+          .join(
+            "",
+          )}</div><h3>Status breakdown</h3><table><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody>${statuses.map((s) => `<tr><td>${badge(s)}</td><td>${rows.filter((t) => t.status === s).length}</td></tr>`).join("")}</tbody></table><p class="caption">This overview demonstrates scoped totals. The live system also provides date, department and type filters.</p></section>`;
+      }
+      function admin() {
+        return `<h1>Administration</h1><section class="panel" style="margin-top:20px"><h2>Payment threshold</h2><label>Low-value ceiling (HKD)<input id="threshold" type="number" min="0" step="0.01" value="${state.threshold / 100}"></label><button data-action="threshold" style="margin-top:12px">Save threshold</button><p class="caption">Unstarted payments use the latest threshold; pending attempts stay with their original operator.</p></section><section class="panel"><h2>Approval routes</h2><table><thead><tr><th>Type</th><th>Parallel reviews</th><th>Then</th></tr></thead><tbody><tr><td>Others</td><td>Department Head + Accounting</td><td>Executive → Final Accounting</td></tr><tr><td>Trip / Car</td><td>HR + Accounting</td><td>Executive → Final Accounting</td></tr><tr><td>Commuting</td><td>Selected Arranger + Accounting</td><td>Executive → Final Accounting</td></tr></tbody></table><p class="caption">Demo roles are fixed. The live administration pages manage actual assignments, account activation and department-scoped grants.</p></section>`;
+      }
+      function account() {
+        return `<h1>My account</h1><section class="panel" style="margin-top:20px"><h2>${esc(user(actor).name)}</h2><p>Role: ${esc(user(actor).role)}</p><p>Department: ${esc(user(actor).dept)}</p><p>This is a fictional demo identity. No passwords are included.</p></section>`;
+      }
+      function guide() {
+        return `<h1>Explore the reimbursement workflow</h1><section class="panel" style="margin-top:20px"><ol><li>Use <strong>Explore as</strong> to switch identities without logging in.</li><li>As the applicant, open a draft or create a new claim. Add expenses and a sample attachment.</li><li>Submit the sample. Switch to the indicated reviewers, then Executive and Accounting.</li><li>Return a claim to demonstrate scoped correction and carried approvals.</li><li>As Accounting, record a paper signature and allocate a payment week.</li><li>Switch to the appropriate payout operator, record an attempt and its outcome.</li><li>Explore weekly reports, notifications and Accounting/Executive analytics.</li></ol><h3>How the offline walkthrough works</h3><p>This single file simulates a shorter review process with its own sample numbers, weekly batches and role switcher. It runs entirely in this browser. Use the Flask application to explore company numbering, live permissions, exchange rates and evidence checks.</p><p>You can copy this file to another computer. Your browser may save edits to sample claims on this device. Uploaded file contents are available only during the current session. Choose Reset sample data to start over.</p></section>`;
+      }
+      function capture(t) {
+        if (!editable(t)) return;
+        const f = $("#claim-form");
+        if (allowed(t, "title")) t.title = f.elements.title.value.trim();
+        if (allowed(t, "type")) t.kind = f.elements.kind.value;
+        if (allowed(t, "arranger"))
+          t.arranger = Number(f.elements.arranger.value);
+        if (allowed(t, "lines"))
+          t.lines = t.lines.map((l, i) => ({
+            ...l,
+            date: f.elements["date-" + i].value,
+            merchant: f.elements["merchant-" + i].value.trim(),
+            description: f.elements["description-" + i].value.trim(),
+            currency: f.elements["currency-" + i].value,
+            amount: Number(f.elements["amount-" + i].value),
+            rate: Number(f.elements["rate-" + i].value),
+          }));
+      }
+      function submit(t) {
+        capture(t);
+        if (
+          !t.title ||
+          !t.lines.length ||
+          t.lines.some(
+            (l) =>
+              !l.description ||
+              !l.date ||
+              !Number.isFinite(l.amount) ||
+              l.amount <= 0 ||
+              !Number.isFinite(l.rate) ||
+              l.rate <= 0,
+          ) ||
+          !t.files.some((f) => f.active)
+        )
+          return say(
+            "Add a title, complete positive expenses and at least one Ready attachment.",
+          );
+        const previous = t.tasks,
+          newTasks = makeTasks(t),
+          scope = t.correction;
+        let affected = scope
+          ? new Set([scope.node])
+          : new Set(newTasks.map((x) => x.node));
+        if (scope && ["all", "title", "type"].includes(scope.field))
+          affected = new Set(newTasks.map((x) => x.node));
+        if (scope && scope.field === "arranger") affected.add("Arranger");
+        if (
+          [...affected].some((n) =>
+            newTasks.slice(0, 2).some((x) => x.node === n),
+          )
+        ) {
+          affected.add("Executive");
+          affected.add("Final Accounting");
+        }
+        if (affected.has("Executive")) affected.add("Final Accounting");
+        t.tasks = newTasks.map((x) => {
+          const old = previous.find(
+            (y) => y.node === x.node && y.who === x.who,
+          );
+          return old?.done && !affected.has(x.node)
+            ? { ...old, carried: true }
+            : x;
+        });
+        t.reviewers = [
+          ...new Set([...t.reviewers, ...t.tasks.map((x) => x.who)]),
+        ];
+        t.status = "Pending approval";
+        t.approved = null;
+        t.signature = null;
+        t.correction = null;
+        note(
+          t,
+          scope
+            ? "Corrected claim resubmitted; unaffected decisions retained."
+            : "Claim submitted.",
+        );
+        notify(t, scope ? "Claim resubmitted" : "Claim submitted", [t.owner]);
+        notify(
+          t,
+          "Review required",
+          activeTasks(t).map((x) => x.who),
+        );
+        render();
+      }
+      async function addFiles(files, replaces = null) {
+        const t = state.tickets.find((x) => x.id === selected);
+        if (!t || !allowed(t, "attachments")) return;
+        capture(t);
+        for (const file of files) {
+          if (
+            !/\.(png|jpe?g|bmp|pdf|docx)$/i.test(file.name) ||
+            file.size > 10000000 ||
+            !file.size
+          ) {
+            say("Choose a supported, nonempty file up to 10 MB.");
+            continue;
+          }
+          if (t.files.filter((f) => f.active).length >= 20 && !replaces) {
+            say("Maximum 20 active attachments.");
+            break;
+          }
+          let hash = null;
+          if (globalThis.crypto?.subtle) {
+            const bytes = await file.arrayBuffer();
+            hash = [
+              ...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+            ]
+              .map((x) => x.toString(16).padStart(2, "0"))
+              .join("");
+          }
+          const duplicate = hash && t.files.find((f) => f.hash === hash);
+          if (duplicate) {
+            say("Duplicate file reused. Existing links are unchanged.");
+            continue;
+          }
+          const id = Date.now() + Math.random(),
+            item = {
+              id,
+              name: file.name,
+              type: file.type,
+              size: file.size,
+              active: true,
+              hash,
+              replaces,
+            };
+          if (replaces) {
+            const old = t.files.find((f) => f.id === replaces);
+            if (old) old.active = false;
+          }
+          t.files.push(item);
+          urls.set(id, URL.createObjectURL(file));
+          note(
+            t,
+            replaces
+              ? "Attachment replaced. The original is retained."
+              : "Attachment added: " + file.name,
+          );
+        }
+        render();
+      }
+      function openPreview(id) {
+        const t = state.tickets.find((x) => x.id === selected),
+          f = t?.files.find((x) => x.id === id);
+        if (!f) return;
+        const url = urls.get(id);
+        $("#preview-body").innerHTML = !url
+          ? `<p>${esc(f.name)}</p><div class="notice">${f.sample ? "This sample receipt has no financial value." : "The local preview is no longer available after reload. Select the original sample file again."}</div>`
+          : `<p><a href="${url}" download="${esc(f.name)}">Download ${esc(f.name)}</a></p>${f.type.startsWith("image/") ? `<img class="preview" src="${url}" alt="${esc(f.name)}">` : f.type === "application/pdf" ? `<iframe class="preview" title="${esc(f.name)}" src="${url}"></iframe><p>If your browser cannot preview this PDF, use Download.</p>` : "<p>DOCX is available for download only.</p>"}`;
+        $("#preview").showModal();
+      }
+      function action(name) {
+        const t = state.tickets.find((x) => x.id === selected);
+        if (name === "new") {
+          const key = day(),
+            seq = (state.counters[key] || 0) + 1;
+          state.counters[key] = seq;
+          const n = freshTicket(state.nextId++, actor);
+          n.number = key + "-" + seq;
+          state.tickets.push(n);
+          selected = n.id;
+          note(n, "Draft created.");
+          render();
+          return;
+        }
+        if (name === "filter") {
+          query = $("#search").value;
+          statusFilter = $("#status").value;
+          page = 1;
+          render();
+          return;
+        }
+        if (name === "clearfilter") {
+          query = "";
+          statusFilter = "";
+          page = 1;
+          render();
+          return;
+        }
+        if (name === "prev" || name === "next") {
+          page += name === "next" ? 1 : -1;
+          render();
+          return;
+        }
+        if (name === "back") {
+          selected = null;
+          render();
+          return;
+        }
+        if (name === "print") {
+          window.print();
+          return;
+        }
+        if (name === "readall") {
+          state.notices
+            .filter((n) => n.recipient === actor)
+            .forEach((n) => (n.read = true));
+          render();
+          return;
+        }
+        if (name === "threshold" && actor === 4) {
+          const n = Number($("#threshold").value);
+          if (!Number.isFinite(n) || n < 0)
+            return say("Enter a valid threshold.");
+          state.threshold = Math.round(n * 100);
+          for (const claim of state.tickets.filter(
+            (x) =>
+              x.status === "Awaiting payment" &&
+              x.week &&
+              x.batchOperator !== payout(x),
+          )) {
+            const old = claim.week;
+            claim.week = null;
+            snapshots(old);
+            note(claim, "Threshold changed: batch must be reassigned.");
+          }
+          render();
+          say("Demo threshold updated.");
+          return;
+        }
+        if (!t) return;
+        if (name === "addline" && allowed(t, "lines")) {
+          capture(t);
+          t.lines.push({
+            description: "",
+            merchant: "",
+            date: date(),
+            currency: "HKD",
+            amount: 0,
+            rate: 1,
+          });
+          render();
+          return;
+        }
+        if (name === "submit" && editable(t)) {
+          submit(t);
+          return;
+        }
+        if (name === "delete" && t.owner === actor && t.status === "Draft") {
+          if (
+            confirm(
+              "Delete this sample draft? Its issued number will not be reused.",
+            )
+          ) {
+            state.tickets = state.tickets.filter((x) => x.id !== t.id);
+            selected = null;
+            render();
+          }
+          return;
+        }
+        if (name === "comment" && t.status !== "Paid") {
+          const text = $("#comment").value.trim();
+          if (text) {
+            t.comments.push({ actor: user(actor).name, text });
+            note(t, "Comment added.");
+            render();
+          }
+          return;
+        }
+        if (
+          name === "signature" &&
+          actor === 4 &&
+          t.status === "Awaiting payment"
+        ) {
+          const ref = prompt(
+            "Paper acknowledgement reference (sample only):",
+            t.signature || "DEMO-PAPER",
+          );
+          if (!ref?.trim()) return;
+          t.signature = ref.trim();
+          note(t, "Paper signature verified.");
+          snapshots(t.week);
+          render();
+          return;
+        }
+        if (
+          name === "adjust" &&
+          actor === 4 &&
+          t.status === "Awaiting payment"
+        ) {
+          const value = prompt(
+            "Correct approved HKD amount:",
+            String(t.approved / 100),
+          );
+          if (value === null) return;
+          const n = Number(value);
+          if (!Number.isFinite(n) || n <= 0)
+            return say("Enter a positive amount.");
+          const reason = prompt("Reason for accounting correction:");
+          if (!reason?.trim()) return;
+          t.approved = Math.round(n * 100);
+          t.signature = null;
+          note(
+            t,
+            "Approved amount adjusted: " +
+              reason +
+              "; paper signature must be reverified.",
+          );
+          snapshots(t.week);
+          render();
+          return;
+        }
+        if (
+          name === "allocate" &&
+          actor === 4 &&
+          t.status === "Awaiting payment"
+        ) {
+          const input = prompt("Payment week (YYYY-MM-DD):", t.week || date());
+          if (!input) return;
+          const d = new Date(input + "T00:00:00Z");
+          if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(input) ||
+            !Number.isFinite(d.getTime()) ||
+            d.toISOString().slice(0, 10) !== input
+          )
+            return say("Enter a valid date.");
+          d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+          const next = d.toISOString().slice(0, 10),
+            old = t.week;
+          if (old && next < old)
+            return say("Rollover must use the same or a later week.");
+          if (old === next && t.batchOperator === payout(t))
+            return say("Already in this batch.");
+          t.week = next;
+          t.batchOperator = payout(t);
+          note(t, "Allocated to week " + next);
+          if (old) snapshots(old);
+          snapshots(next);
+          render();
+          return;
+        }
+        if (
+          name === "payment" &&
+          actor === payout(t) &&
+          t.status === "Awaiting payment"
+        ) {
+          if (!t.signature)
+            return say("Verify the paper signature first using Accounting.");
+          const method = prompt(
+            "Payment method: Cash or Bank transfer",
+            "Bank transfer",
+          );
+          if (!["Cash", "Bank transfer"].includes(method)) return;
+          const reference = prompt(
+            "External payment / cash handover reference (sample only):",
+          );
+          if (!reference?.trim()) return;
+          const success =
+            method === "Cash" &&
+            confirm(
+              "Confirm that the simulated cash handover succeeded? Cancel records a pending attempt.",
+            );
+          t.payments.push({
+            who: actor,
+            method,
+            status: success ? "Succeeded" : "Pending",
+            reference,
+            amount: t.approved,
+          });
+          t.status = success ? "Paid" : "Payment in progress";
+          note(
+            t,
+            success
+              ? "Cash payment recorded successfully."
+              : "Payment attempt recorded; settlement pending.",
+          );
+          if (success) notify(t, "Payment succeeded", [t.owner]);
+          snapshots(t.week);
+          render();
+          return;
+        }
+        if (
+          ["success", "failure"].includes(name) &&
+          t.status === "Payment in progress"
+        ) {
+          const payment = t.payments.find(
+            (p) => p.status === "Pending" && p.who === actor,
+          );
+          if (!payment) return;
+          const evidence = prompt("Settlement evidence / reference:");
+          if (!evidence?.trim()) return;
+          payment.status = name === "success" ? "Succeeded" : "Failed";
+          payment.evidence = evidence;
+          t.status = name === "success" ? "Paid" : "Awaiting payment";
+          note(t, "Payment " + payment.status.toLowerCase() + ": " + evidence);
+          notify(t, "Payment " + payment.status.toLowerCase(), [
+            t.owner,
+            ...(name === "failure" ? [payout(t)] : []),
+          ]);
+          snapshots(t.week);
+          render();
+        }
+      }
+      $("#main").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = state.tickets.find((x) => x.id === selected);
+        if (t && editable(t)) {
+          capture(t);
+          note(t, "Draft saved.");
+          render();
+          say("Saved in this browser.");
+        }
+      });
+      $("#main").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.open) {
+          selected = Number(b.dataset.open);
+          render();
+          return;
+        }
+        if (b.dataset.action) {
+          action(b.dataset.action);
+          return;
+        }
+        if (b.dataset.preview) {
+          openPreview(Number(b.dataset.preview));
+          return;
+        }
+        if (b.dataset.report) {
+          selectedReport = Number(b.dataset.report);
+          render();
+          return;
+        }
+        if (b.dataset.notice) {
+          const n = state.notices.find(
+            (x) => x.id === Number(b.dataset.notice) && x.recipient === actor,
+          );
+          if (n) {
+            n.read = true;
+            selected = n.ticket;
+            view = "all";
+            render();
+          }
+          return;
+        }
+        const t = state.tickets.find((x) => x.id === selected);
+        if (!t) return;
+        if (
+          b.dataset.remove &&
+          t.status === "Draft" &&
+          allowed(t, "attachments")
+        ) {
+          t.files = t.files.filter((f) => f.id !== Number(b.dataset.remove));
+          note(t, "Draft attachment removed.");
+          render();
+          return;
+        }
+        if (b.dataset.replace && allowed(t, "attachments")) {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".png,.jpg,.jpeg,.bmp,.pdf,.docx";
+          input.onchange = () =>
+            addFiles(input.files, Number(b.dataset.replace));
+          input.click();
+          return;
+        }
+        const node = b.dataset.approve || b.dataset.return,
+          task = activeTasks(t).find((x) => x.node === node && x.who === actor);
+        if (!task) return;
+        if (b.dataset.return) {
+          const reason = prompt("Reason for return:");
+          if (!reason?.trim()) return;
+          const field = prompt(
+            "Allowed correction: lines, title, attachments, arranger or all",
+            "lines",
+          );
+          if (
+            !["lines", "title", "attachments", "arranger", "all"].includes(
+              field,
+            ) ||
+            (field === "arranger" && t.kind !== "Commuting")
+          )
+            return;
+          t.status = "Returned";
+          t.correction = { field, node, reason };
+          note(t, "Returned by " + node + ": " + reason);
+          notify(t, "Returned: " + reason, [t.owner]);
+        } else {
+          task.done = true;
+          task.stamp = stamp();
+          task.carried = false;
+          note(t, node + " approved.");
+          notify(t, node + " approved", [t.owner]);
+          if (t.tasks.every((x) => x.done)) {
+            t.status = "Awaiting payment";
+            t.approved = total(t);
+            notify(t, "Ready for payment", [t.owner, 4, payout(t)]);
+          } else
+            notify(
+              t,
+              "Review required",
+              activeTasks(t).map((x) => x.who),
+            );
+        }
+        render();
+      });
+      $("#main").addEventListener("change", (e) => {
+        if (e.target.id === "files") void addFiles(e.target.files);
+      });
+      $("#navigation").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-nav]");
+        if (b) {
+          view = b.dataset.nav;
+          selected = null;
+          page = 1;
+          query = "";
+          statusFilter = "";
+          $("#sidebar").classList.remove("open");
+          $("#menu").setAttribute("aria-expanded", "false");
+          render();
+        }
+      });
+      $("#actor").onchange = (e) => {
+        actor = Number(e.target.value);
+        if (selected && !canView(state.tickets.find((t) => t.id === selected)))
+          selected = null;
+        if (["admin", "analytics", "accounting", "reports"].includes(view))
+          view = "mine";
+        render();
+      };
+      $("#menu").onclick = () => {
+        $("#sidebar").classList.toggle("open");
+        $("#menu").setAttribute(
+          "aria-expanded",
+          String($("#sidebar").classList.contains("open")),
+        );
+      };
+      $("#reset").onclick = () => {
+        if (
+          confirm(
+            "Reset this browser demo to its original sample data? Only this offline walkthrough will change.",
+          )
+        ) {
+          for (const url of urls.values()) URL.revokeObjectURL(url);
+          urls.clear();
+          actor = 1;
+          view = "mine";
+          selected = null;
+          query = "";
+          statusFilter = "";
+          selectedReport = null;
+          seed();
+          render();
+          say("Sample data reset.");
+        }
+      };
+      $("#close-preview").onclick = () => $("#preview").close();
+      window.addEventListener("beforeunload", () => {
+        for (const url of urls.values()) URL.revokeObjectURL(url);
+      });
+
+      let selectedExpense = 0,
+        assignedOnly = false,
+        pageSize = 20;
+      function alignLayout() {
+        const root = $("#main .page-content");
+        if (!root) return;
+        const nav = $("#navigation"),
+          notifications = nav.querySelector('[data-nav="notices"]'),
+          analyticsNav = nav.querySelector('[data-nav="analytics"]');
+        nav.prepend(notifications);
+        if (analyticsNav) notifications.after(analyticsNav);
+        nav.querySelector('[data-nav="all"]').textContent =
+          "All reimbursements";
+        const t = state.tickets.find((x) => x.id === selected);
+        if (t && canView(t)) {
+          const heading = root.querySelector(".heading");
+          heading.innerHTML =
+            '<div class="toolbar"><button data-action="back">← My reimbursements</button><span>#' +
+            esc(t.number) +
+            "</span>" +
+            badge(t.status) +
+            "</div>";
+          const summary = document.createElement("div");
+          summary.className = "detail-summary";
+          summary.innerHTML =
+            "<h1>" +
+            esc(t.title || "Untitled draft") +
+            "</h1><p>" +
+            esc(user(t.owner).name) +
+            " · " +
+            esc(t.dept) +
+            " · " +
+            esc(t.kind) +
+            '</p><div class="amounts"><div><small>Claimed HKD</small><strong>' +
+            money(total(t)) +
+            "</strong></div><div><small>Approved HKD</small><strong>" +
+            (t.approved === null ? "—" : money(t.approved)) +
+            "</strong></div></div>";
+          heading.after(summary);
+          const columns = root.querySelector("#claim-form > .grid");
+          columns.className = "expense-columns";
+          const middle = columns.children[0],
+            attachments = columns.children[1];
+          const left = document.createElement("section");
+          left.innerHTML =
+            '<div class="section-heading"><h2>Expenses</h2></div>';
+          const add = middle.querySelector('[data-action="addline"]');
+          if (add) left.firstChild.append(add);
+          selectedExpense = Math.min(selectedExpense, t.lines.length - 1);
+          t.lines.forEach((line, i) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className =
+              "expense-card" + (i === selectedExpense ? " selected" : "");
+            button.setAttribute("aria-pressed", String(i === selectedExpense));
+            button.innerHTML =
+              "<strong>" +
+              esc(line.description || "Expense " + (i + 1)) +
+              "</strong><span>" +
+              esc(line.date) +
+              " · " +
+              esc(line.merchant) +
+              "</span><strong>" +
+              money(
+                Math.round(
+                  line.amount * (line.currency === "HKD" ? 1 : line.rate) * 100,
+                ),
+              ) +
+              "</strong>";
+            button.onclick = () => {
+              if (editable(t)) capture(t);
+              selectedExpense = i;
+              render();
+            };
+            left.append(button);
+          });
+          const discussion = [...attachments.querySelectorAll("h3")].find(
+            (x) => x.textContent === "Discussion",
+          );
+          if (discussion) {
+            const details = document.createElement("details");
+            details.innerHTML =
+              "<summary>Discussion (" + t.comments.length + ")</summary>";
+            let n = discussion.nextSibling;
+            while (n) {
+              const next = n.nextSibling;
+              details.append(n);
+              n = next;
+            }
+            discussion.remove();
+            left.append(details);
+          }
+          middle.querySelector("h2").textContent = "Expense details";
+          middle.querySelector("h3")?.remove();
+          middle
+            .querySelectorAll("fieldset.line")
+            .forEach((f, i) => (f.hidden = i !== selectedExpense));
+          columns.prepend(left);
+          const panels = [
+            ...root.querySelectorAll("#claim-form > section.panel"),
+          ];
+          panels.forEach((p) => {
+            if (p.querySelector("h2")?.textContent === "Available actions") {
+              p.classList.add("ticket-actions");
+              const history = root.lastElementChild;
+              history.before(p);
+            } else p.classList.add("workflow-panel");
+          });
+          // The action bar stays inside the form so Save draft remains a submit action.
+          const actions = root.querySelector(".ticket-actions");
+          if (actions) root.querySelector("#claim-form").append(actions);
+        } else if (["mine", "all", "review", "accounting"].includes(view)) {
+          const heading = root.querySelector(".heading");
+          heading.classList.add("list-heading");
+          heading.querySelector("p")?.remove();
+          const panel = root.querySelector(".panel"),
+            filters = panel.querySelector(".filters");
+          filters.className = "list-filters";
+          const search = filters.querySelector("#search"),
+            label = document.createElement("label");
+          label.className = "search-label";
+          label.append(search);
+          filters.prepend(label);
+          search.placeholder =
+            "Search number, title, claimant, merchant or description";
+          const select = filters.querySelector("#status");
+          select.hidden = true;
+          let base = state.tickets.filter(canView);
+          if (view === "mine") base = base.filter((t) => t.owner === actor);
+          if (view === "review")
+            base = base.filter((t) =>
+              activeTasks(t).some((x) => x.who === actor),
+            );
+          if (view === "accounting")
+            base = base.filter((t) => t.dept === "Design");
+          const tabs = document.createElement("div");
+          tabs.className = "status-tabs";
+          ["", ...statuses].forEach((s) => {
+            const b = document.createElement("button");
+            b.className = s === statusFilter ? "active" : "";
+            b.setAttribute("aria-pressed", String(s === statusFilter));
+            b.innerHTML =
+              esc(s || "All") +
+              " <span>" +
+              base.filter((t) => !s || t.status === s).length +
+              "</span>";
+            b.onclick = () => {
+              statusFilter = s;
+              page = 1;
+              render();
+            };
+            tabs.append(b);
+          });
+          panel.prepend(tabs);
+          const assigned = document.createElement("label");
+          assigned.className = "check";
+          assigned.innerHTML =
+            '<input type="checkbox" ' +
+            (assignedOnly ? "checked" : "") +
+            "> Assigned to me";
+          assigned.firstChild.onchange = (e) => {
+            assignedOnly = e.target.checked;
+            page = 1;
+            render();
+          };
+          filters.append(assigned);
+          let rows = base.filter(
+            (t) =>
+              (!statusFilter || t.status === statusFilter) &&
+              (!assignedOnly || activeTasks(t).some((x) => x.who === actor)) &&
+              [
+                t.number,
+                t.title,
+                t.kind,
+                user(t.owner).name,
+                ...t.lines.flatMap((l) => [l.merchant, l.description]),
+              ]
+                .join(" ")
+                .toLowerCase()
+                .includes(query.toLowerCase()),
+          );
+          const count = rows.length;
+          page = Math.min(page, Math.max(1, Math.ceil(count / pageSize)));
+          rows = rows.slice((page - 1) * pageSize, page * pageSize);
+          const headers = [
+            "Title",
+            "Claimant",
+            "Type",
+            "Submitted date",
+            "Claimed HKD",
+            "Approved HKD",
+            "Status",
+            "Attachments",
+            "Actions",
+          ];
+          const table = panel.querySelector(".table-wrap");
+          table.className = "ticket-table";
+          table.innerHTML =
+            "<table><thead><tr>" +
+            headers.map((h) => "<th>" + h + "</th>").join("") +
+            "</tr></thead><tbody>" +
+            rows
+              .map((t) => {
+                const submitted = t.history.find((h) =>
+                  /submitted/i.test(h.text),
+                );
+                const cells = [
+                  '<button class="link text-button" data-open="' +
+                    t.id +
+                    '">#' +
+                    esc(t.number) +
+                    " · " +
+                    esc(t.title || "Untitled draft") +
+                    "</button><small>" +
+                    esc(
+                      t.status === "Pending approval"
+                        ? activeTasks(t)
+                            .map((x) => x.node)
+                            .join(" + ")
+                        : "",
+                    ) +
+                    "</small>",
+                  esc(user(t.owner).name),
+                  esc(t.kind),
+                  submitted ? esc(submitted.time.split(",")[0]) : "—",
+                  money(total(t)),
+                  t.approved === null ? "—" : money(t.approved),
+                  badge(t.status),
+                  String(t.files.filter((f) => f.active).length),
+                  '<button data-open="' + t.id + '">Open</button>',
+                ];
+                return (
+                  "<tr>" +
+                  cells
+                    .map(
+                      (c, i) =>
+                        '<td data-label="' + headers[i] + '">' + c + "</td>",
+                    )
+                    .join("") +
+                  "</tr>"
+                );
+              })
+              .join("") +
+            "</tbody></table>";
+          panel.querySelector(".empty")?.remove();
+          if (!count)
+            table.insertAdjacentHTML(
+              "beforeend",
+              '<p class="empty">No matching reimbursements.</p>',
+            );
+          const pagination = panel.lastElementChild;
+          pagination.className = "pagination";
+          pagination.removeAttribute("style");
+          pagination.innerHTML =
+            '<label>Rows per page <select aria-label="Rows per page">' +
+            [20, 50, 100]
+              .map(
+                (n) =>
+                  "<option " +
+                  (n === pageSize ? "selected" : "") +
+                  ">" +
+                  n +
+                  "</option>",
+              )
+              .join("") +
+            "</select></label><span>" +
+            count +
+            " · Page " +
+            page +
+            '</span><button data-action="prev" ' +
+            (page === 1 ? "disabled" : "") +
+            '>Previous</button><button data-action="next" ' +
+            (page * pageSize >= count ? "disabled" : "") +
+            ">Next</button>";
+          pagination.querySelector("select").onchange = (e) => {
+            pageSize = Number(e.target.value);
+            page = 1;
+            render();
+          };
+        } else if (view === "analytics") {
+          const metrics = root.querySelector(".metrics");
+          if (metrics) {
+            const dl = document.createElement("dl");
+            dl.className = "account-page";
+            metrics.querySelectorAll(".metric").forEach((m) => {
+              dl.insertAdjacentHTML(
+                "beforeend",
+                "<dt>" +
+                  esc(m.querySelector("small").textContent) +
+                  "</dt><dd>" +
+                  esc(m.querySelector("strong").textContent) +
+                  "</dd>",
+              );
+            });
+            metrics.replaceWith(dl);
+          }
+        } else if (view === "admin") {
+          root.querySelectorAll(".panel").forEach((panel) => {
+            const d = document.createElement("details");
+            d.className = "admin-section";
+            const h = panel.querySelector("h2");
+            d.innerHTML = "<summary>" + h.textContent + "</summary>";
+            h.remove();
+            panel.replaceWith(d);
+            d.append(panel);
+          });
+          const accounts = document.createElement("details");
+          accounts.className = "admin-section";
+          accounts.open = true;
+          accounts.innerHTML =
+            '<summary>Accounts</summary><p class="caption">Read-only fictional identities for the offline demonstration.</p><div class="table-scroll"><table><thead><tr><th>Name</th><th>Department</th><th>Role</th><th>Status</th></tr></thead><tbody>' +
+            users
+              .map(
+                (u) =>
+                  "<tr><td>" +
+                  esc(u.name) +
+                  "</td><td>" +
+                  esc(u.dept) +
+                  "</td><td>" +
+                  esc(u.role) +
+                  "</td><td>Active</td></tr>",
+              )
+              .join("") +
+            "</tbody></table></div>";
+          root.querySelector("h1").after(accounts);
+        }
+      }
+      const renderOriginal = render;
+      render = function () {
+        renderOriginal();
+        alignLayout();
+      };
+
+      render();
+    </script>
+  </body>
+</html>

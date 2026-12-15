@@ -1,0 +1,188 @@
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 88px 24px 64px;
+  border-top: 4px solid var(--brand);
+  background: var(--canvas);
+  position: relative;
+  font-size: 16px;
+}
+.login-language {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+.login-language button {
+  background: transparent;
+  border-color: transparent;
+  min-height: 44px;
+}
+.login-language button:hover {
+  border-color: var(--brand);
+}
+.login-brand {
+  text-align: center;
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.login-brand .facet-logo {
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+.login-card {
+  width: 420px;
+  max-width: 100%;
+  background: white;
+  padding: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.login-card h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--brand-dark);
+}
+.login-intro {
+  margin: 8px 0 28px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.login-card :focus-visible,
+.login-language :focus-visible {
+  outline-color: var(--brand);
+}
+.login-card form label {
+  margin: 0 0 7px;
+  font-weight: 600;
+}
+.login-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.login-field > svg {
+  position: absolute;
+  left: 13px;
+  color: #967b61;
+  pointer-events: none;
+}
+.login-field input {
+  height: 48px;
+  font-size: 16px;
+  padding-inline: 42px;
+  border-radius: 4px;
+}
+.login-field button {
+  position: absolute;
+  right: 4px;
+  color: var(--muted);
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+}
+.login-field button:hover {
+  color: var(--brand);
+}
+.login-card form button.primary {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  margin-top: 4px;
+  font-size: 17px;
+  border-radius: 4px;
+}
+
+.login-user-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.login-user-label button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-size: 14px;
+}
+.login-user-label button:hover {
+  text-decoration: underline;
+}
+.login-card form label {
+  font-size: 14px;
+}
+.login-field input {
+  margin-top: 0;
+  border-color: #9a8377;
+}
+.demo-roles {
+  width: min(400px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 24px;
+  color: var(--color-foreground);
+  box-shadow: 0 8px 44px #40102024;
+}
+.demo-roles::backdrop {
+  background: #32121f45;
+}
+.demo-roles p {
+  margin: 0 0 10px;
+  color: #6b5d58;
+  font-size: 14px;
+}
+.demo-roles > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.demo-roles button {
+  cursor: pointer;
+  font: 500 14px/1.4 var(--font-body);
+  background: transparent;
+  padding: 9px 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  color: #50403b;
+}
+.demo-roles button:is(:hover, [aria-pressed="true"]) {
+  color: var(--color-primary);
+  border-color: #ad4f58;
+  background: #fcf1ee;
+}
+.demo-roles small {
+  display: block;
+  margin-top: 14px;
+  color: #70635d;
+  font-size: 13px;
+}
+.demo-roles code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .login-page {
+    padding: 80px 20px 32px;
+  }
+  .login-card {
+    padding: 28px 24px;
+  }
+}
+@media (max-width: 420px) {
+  .demo-roles > div {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,259 @@
+/* Shared brand lockup. The seal scales with the wordmark in reports and navigation. */
+.facet-logo {
+  display: inline-flex;
+  align-items: center;
+  width: 174px;
+  max-width: 100%;
+  color: var(--color-primary);
+  vertical-align: middle;
+  flex-shrink: 0;
+  line-height: 1;
+  gap: 7%;
+  container-type: inline-size;
+}
+.facet-logo img {
+  display: block;
+  width: 29%;
+  height: auto;
+}
+.facet-logo.compact {
+  width: 40px;
+}
+.facet-logo.compact img {
+  width: 100%;
+}
+.brand-type {
+  display: grid;
+  gap: 4.8cqw;
+  text-align: center;
+}
+.brand-type [lang="zh-CN"] {
+  font: 700 13.4cqw/1 var(--font-display);
+  letter-spacing: 0.21em;
+  white-space: nowrap;
+}
+.brand-type [lang="en"] {
+  font:
+    600 7.4cqw/1 Georgia,
+    serif;
+  letter-spacing: 0.62em;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+button {
+  font-weight: 500;
+}
+button.primary {
+  font-weight: 600;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--brand);
+}
+.sidebar {
+  background: #651124;
+  color: #fff8eb;
+  border-right: 1px solid #691423;
+}
+.sidebar .facet-logo {
+  color: #ffe6b9;
+  align-self: center;
+  width: 172px;
+  margin: 8px 0;
+}
+.sidebar .facet-logo img {
+  border-radius: 6px;
+}
+.sidebar .sidebar-caption {
+  border-top: 1px solid #e8bc8266;
+  color: #fff6e7;
+  font-size: 15px;
+}
+.sidebar nav a {
+  justify-content: flex-start;
+  color: #fff6e7;
+  font-weight: 500;
+}
+.sidebar nav svg {
+  flex: none;
+}
+.sidebar nav a:hover,
+.sidebar .account-trigger:hover,
+.sidebar .account-trigger[aria-expanded="true"] {
+  background: #8c273a;
+}
+.sidebar nav a.active {
+  background: #fff1d8;
+  color: var(--brand);
+  box-shadow: none;
+}
+.sidebar .nav-activity {
+  margin-left: auto;
+  border-color: #ffe3b9;
+  background: #ff6856;
+}
+.sidebar a.active .nav-activity {
+  background: var(--notification-red);
+}
+.sidebar nav a:focus-visible,
+.sidebar .account-trigger:focus-visible {
+  outline-color: #ffd18a;
+  outline-offset: -2px;
+}
+.sidebar-account .account-identity strong {
+  color: #fff6e7;
+}
+.sidebar-account .account-identity span {
+  color: #ebc6ab;
+}
+.sidebar-account .account-initial {
+  background: #f8dcaf;
+  color: #731425;
+  font-family: Georgia, serif;
+}
+.sidebar .account-trigger {
+  background: #530c1c;
+  color: #fff6e7;
+  border-color: #e8bc8266;
+}
+.topbar {
+  background: #fffdf9;
+}
+.topbar .topbar-title {
+  letter-spacing: 0.04em;
+  font-size: 15px;
+}
+.manual-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-height: 42px;
+  padding: 6px 10px;
+  color: var(--brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+.manual-link:hover {
+  background: var(--highlight);
+}
+.language-switch,
+.topbar .notification-bell {
+  background: transparent;
+  color: var(--brand);
+  border-color: transparent;
+  font-weight: 600;
+}
+.topbar .notification-bell {
+  position: relative;
+  align-self: center;
+  min-height: 42px;
+  padding: 0 12px;
+  color: var(--brand-dark);
+}
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  background: #b32115;
+  color: white;
+  min-width: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+.status[data-status] {
+  border: 1px solid currentColor;
+  border-inline-start-width: 4px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+}
+.status[data-status="Draft"] {
+  color: var(--stage-draft-text);
+  background: var(--stage-draft-bg);
+}
+.status[data-status="Returned"] {
+  color: var(--stage-exception-text);
+  background: var(--stage-exception-bg);
+}
+.status[data-status="Pending approval"] {
+  color: var(--stage-review-text);
+  background: var(--stage-review-bg);
+}
+.status[data-status="Awaiting payment"] {
+  color: var(--stage-ready-text);
+  background: var(--stage-ready-bg);
+}
+.status[data-status="Payment in progress"] {
+  color: var(--stage-active-text);
+  background: var(--stage-active-bg);
+}
+.status[data-status="Paid"] {
+  color: var(--stage-complete-text);
+  background: var(--stage-complete-bg);
+  border-color: var(--stage-complete-bg);
+}
+.status[data-status="Archived"] {
+  color: var(--stage-withdrawn-text);
+  background: var(--stage-withdrawn-bg);
+}
+
+@media screen {
+  .ticket-table th {
+    background: var(--color-cream);
+    color: var(--color-foreground);
+  }
+  .ticket-table .text-button {
+    color: var(--brand);
+    overflow-wrap: anywhere;
+  }
+  .ticket-table tr:hover {
+    background: #fffaf5;
+  }
+  .search-label input[type="search"] {
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 1200px) {
+  .sidebar .facet-logo {
+    width: 142px;
+  }
+}
+@media (max-width: 760px) {
+  .manual-link span {
+    display: none;
+  }
+  .manual-link {
+    padding: 8px;
+  }
+  .topbar .toolbar {
+    gap: 4px;
+  }
+}
+@media (max-width: 470px) {
+  .topbar .language-switch,
+  .topbar .notification-bell {
+    padding-inline: 5px;
+  }
+}
+
+@media screen and (min-width: 761px) {
+  main#main .ticket-table td.kind-cell {
+    overflow-wrap: normal;
+  }
+  .ticket-table .claimant-cell {
+    min-width: 116px;
+  }
+  .ticket-table td:last-child button {
+    white-space: nowrap;
+  }
+  .ticket-table .text-button {
+    background: transparent;
+  }
+}
