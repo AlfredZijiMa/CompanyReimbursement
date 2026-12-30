@@ -1,0 +1,78 @@
+[
+  {
+    "id": "PAY",
+    "enSummary": "For claims awaiting payment or with payment in progress, subtract settled portions from the approved HKD amount.",
+    "zhSummary": "只計算待付款或付款處理中的報銷單，按核准港幣金額扣除已成功結算的部分。",
+    "title": "Outstanding balance",
+    "zhTitle": "待付金額",
+    "en": "Only tickets in Awaiting payment or Payment in progress contribute to unpaid HKD. Each contributes its approved HKD minus the portions that have settled. Do not count pending approvals as unpaid.",
+    "zh": "只有「待付款」或「付款處理中」的報銷單才計入待付金額。每張按核准港幣金額扣除已成功結算的部分計算。尚待審批的報銷單不計入待付。",
+    "ref": "backend/insights.py#L239-L260"
+  },
+  {
+    "id": "PART",
+    "enSummary": "Only successfully settled currency portions count as paid, at their HKD equivalents. The rest remains outstanding.",
+    "zhSummary": "只有成功結算的幣種部分按等值港幣計入已付，其餘部分仍屬待付。",
+    "title": "Partial settlement",
+    "zhTitle": "分幣種結算",
+    "en": "For an in-progress claim, count the HKD equivalents of approved currency portions whose payment attempts succeeded. An unsettled currency stays outstanding. A Paid claim contributes its whole approved amount to paid HKD.",
+    "zh": "付款處理中的報銷單，只有成功支付的幣種部分會以等值港幣計入已付。未成功結算的部分仍屬待付。已付款的報銷單按核准全額計入已付。",
+    "ref": "backend/insights.py#L239-L260"
+  },
+  {
+    "id": "DATE",
+    "title": "Reporting period",
+    "zhTitle": "統計日期",
+    "en": "Analytics uses the submission date in Hong Kong time. If that is missing, it uses the first creation event and then the update time as fallback. Both date boundaries are inclusive.",
+    "zh": "統計按香港時間的提交日期篩選。沒有提交日期時先用首次建立紀錄，再用更新時間。開始和結束日均計算在內。",
+    "ref": "backend/insights.py#L225-L238"
+  },
+  {
+    "id": "SCOPE",
+    "title": "Analytics access",
+    "zhTitle": "分析權限",
+    "en": "The dashboard includes only departments authorised for this viewer. Current executive assignments allow company scope. A department filter can narrow access. The analytics report excludes deleted tickets and provisional drafts.",
+    "zh": "分析只涵蓋獲授權的部門。現行行政審批人員可查看全公司範圍。部門篩選可縮小範圍。已刪除及臨時草稿不計入。",
+    "ref": "backend/insights.py#L31-L48"
+  },
+  {
+    "id": "ROUTE",
+    "title": "Sample payout routing",
+    "zhTitle": "示範付款分流",
+    "en": "In the public sample only, the cashier handles approved amounts up to and including HKD 1,000. Treasury handles larger amounts. This limit is configurable. Consult the current workflow for actual routing.",
+    "zh": "在公開示範中，核准金額不超過港幣 1,000 元由出納處理，超過則由資金部處理。這是可調整的示範設定，並非實際付款指示。",
+    "ref": "README.md#L92"
+  },
+  {
+    "id": "FX",
+    "title": "Foreign currency expenses",
+    "zhTitle": "外幣開支",
+    "en": "A foreign-currency line retains its original amount, exchange rate and evidence alongside the HKD equivalent. An unresolved transfer remains with its assigned operator.",
+    "zh": "外幣明細保留原幣金額、匯率、憑證及等值港幣。尚未解決的轉帳仍由原獲指派的經辦人跟進。",
+    "ref": "docs/engineering.md#L59"
+  },
+  {
+    "id": "TRIP",
+    "title": "Travel meal ceilings",
+    "zhTitle": "出差膳食上限",
+    "en": "The sample travel policy sets HKD breakfast, lunch and dinner ceilings of 45, 60 and 75 for rail and 55, 85 and 95 for flights. The approved amount can be lower. Shared or ambiguous meals may need accounting review.",
+    "zh": "示範差旅政策中，鐵路早、午、晚餐上限依次為港幣 45、60、75 元，飛機則為 55、85、95 元。上限並非保證獲批的金額。合併或有疑問的膳食可能需要會計覆核。",
+    "ref": "backend/trip_policy.py#L23"
+  },
+  {
+    "id": "REV",
+    "title": "Returned claims",
+    "zhTitle": "退回修改",
+    "en": "Correcting and resubmitting a returned ticket preserves its issued claim number. Each review cycle keeps the earlier decisions in the audit history.",
+    "zh": "修改及重新提交退回的報銷單時會保留原單號。每輪審批的決定均會記入歷史紀錄。",
+    "ref": "docs/engineering.md#L57"
+  },
+  {
+    "id": "FILES",
+    "title": "Receipt limits",
+    "zhTitle": "收據附件限制",
+    "en": "The demo accepts PNG, JPEG, BMP, PDF and DOCX receipts. Each file has a 10,000,000-byte limit. One expense can link to up to 20 attachments.",
+    "zh": "示範接受 PNG、JPEG、BMP、PDF 及 DOCX 收據。每個檔案上限為 10,000,000 位元組。每項開支最多連結 20 個附件。",
+    "ref": "docs/engineering.md#L61"
+  }
+]

@@ -1,7 +1,7 @@
 import secrets
 import time
 
-from flask import Blueprint, g, request, session
+from flask import Blueprint, current_app, g, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..authorization import require_role
@@ -92,7 +92,9 @@ def me():
         )
         .fetchone()
     )
+    mode = current_app.config["FACET_RAG_MODE"]
     return {
+        **({"assistant": mode} if mode in ("fixture", "deepseek") else {}),
         "weekly_reports": bool(final_reviewer),
         "analytics": bool(analytics_scope()),
         "id": g.user["id"],

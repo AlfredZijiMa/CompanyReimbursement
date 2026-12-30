@@ -1170,8 +1170,10 @@ def admin_page():
 def ticket_register():
     if not {"ACCOUNTING_ADMIN", "TICKET_REGISTER"}.intersection(g.roles):
         fail("Ticket register access required.", 403)
-    args = request.args
-    analysis = request.path.endswith("/accounting-analysis")
+    return register_report(request.args, request.path.endswith("/accounting-analysis"))
+
+
+def register_report(args, analysis, *, totals_only=False, breakdown=False):
     kinds = args.getlist("type")
     if any(kind not in TYPES for kind in kinds):
         fail("Invalid reimbursement type.")
@@ -1213,9 +1215,18 @@ def ticket_register():
       AND (:start='' OR date(CASE WHEN :analysis THEN record_date ELSE issued_at END,'+8 hours')>=:start)
       AND (:end='' OR date(CASE WHEN :analysis THEN record_date ELSE issued_at END,'+8 hours')<=:end)
     ORDER BY CASE WHEN :analysis THEN record_date ELSE issued_at END DESC,r.id DESC"""
+    if breakdown:
+        query = (
+            "SELECT claimed_amount, approved_amount, claim_type,status,date(record_date,'+8 hours') report_date FROM ("
+            + query
+            + ")"
+        )
+    if totals_only:
+        query = "SELECT claimed_amount, approved_amount FROM (" + query + ")"
     if not analysis:
         query += " LIMIT 26 OFFSET :offset"
-    db().execute("BEGIN")
+    if not totals_only and not breakdown:
+        db().execute("BEGIN")
     rows = (
         db()
         .execute(
@@ -1237,11 +1248,15 @@ def ticket_register():
                 "types": dumps(kinds),
                 "number": args.get("number", "").strip().lstrip("#"),
                 "company": args.get("company", type=int) if args.get("company") else "",
-                "offset": admin_page(),
+                "offset": 0 if totals_only else admin_page(),
             },
         )
         .fetchall()
     )
+    if breakdown:
+        return rows
+    if totals_only:
+        return register_totals(rows)
     items = {
         r["id"]: {**dict(r), "history": []} for r in (rows if analysis else rows[:25])
     }
@@ -1257,25 +1272,28 @@ def ticket_register():
         )
     result = {"items": list(items.values()), "companies": company_options()}
     if analysis:
-        return {
-            **result,
-            "count": len(rows),
-            "claimed": format(
-                sum((Decimal(r["claimed_amount"]) for r in rows), Decimal(0)), ".2f"
-            ),
-            "approved": format(
-                sum(
-                    (
-                        Decimal(r["approved_amount"])
-                        for r in rows
-                        if r["approved_amount"] is not None
-                    ),
-                    Decimal(0),
-                ),
-                ".2f",
-            ),
-        }
+        return {**result, **register_totals(rows)}
     return {**result, "more": len(rows) > 25}
+
+
+def register_totals(rows):
+    return {
+        "count": len(rows),
+        "claimed": format(
+            sum((Decimal(r["claimed_amount"]) for r in rows), Decimal(0)), ".2f"
+        ),
+        "approved": format(
+            sum(
+                (
+                    Decimal(r["approved_amount"])
+                    for r in rows
+                    if r["approved_amount"] is not None
+                ),
+                Decimal(0),
+            ),
+            ".2f",
+        ),
+    }
 
 
 @admin.get("/admin/tickets")

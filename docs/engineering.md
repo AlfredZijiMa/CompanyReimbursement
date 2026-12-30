@@ -41,6 +41,39 @@ The launcher starts one Waitress service for the React build and `/api/v1`. The 
 
 The service reads an optional local `.env` at the repository root. Keep it private. Waitress serves HTTP. The sample accounts share credentials, so use only fictional information on a trusted network. The runtime logs include request identifiers, route names, usernames, peer addresses, timing and status. Logs rotate at 5 MiB with five backups. Keep them separate from the append-only business audit trail.
 
+## Analytics assistant
+
+In the regular app, `FACET_RAG_MODE` defaults to `off`. Unknown values disable the panel. Set the mode in the root `.env` or your shell and restart the service. Shell values take precedence. Use `python app.py --host 127.0.0.1` for a local session. Keep all data synthetic.
+
+- `fixture` answers the three suggested questions in each language using scripted matches and local policy text. It requires no API key.
+- `deepseek` requires `DEEPSEEK_API_KEY` in the server environment. The optional `DEEPSEEK_MODEL` defaults to `deepseek-flash`. Use [DeepSeek's chat API](https://api-docs.deepseek.com/) only with fictional questions. One request selects up to three policy IDs from the public catalog. Another uses the selected passages and language to choose a metric and explain a rule. Both send the question to DeepSeek and can incur charges. For outstanding balances and partial settlements, FACET displays the reviewed bilingual summary of the selected rule. Other generated explanations can be wrong. Compare them with the cited source.
+- `off` hides the panel and disables the ask endpoint. The separate disposable preview command always runs offline.
+
+The bottom-right button opens the assistant for every signed-in account when enabled. The sidebar calls `POST /api/v1/assistant/ask` with the session and CSRF token. Questions are independent. Analytics users get their usual company or department scope. The Analytics page supplies its last applied filters. Other staff get the same visible claims as the ticket query, including review assignments and payment grants. Register users have count, claimed and approved totals from accounting analysis. HR administrators without register access can ask about policies only. The separate `/api/v1/analytics/ask` endpoint still requires analytics permission.
+
+The application stores chat questions, filters, explanations and metric names under the account ID in the local application database. A chat is private to that account. Everyone sharing a demo login can see that login's conversations. Reopening a chat recomputes financial values using current permissions. Delete chats in **Chat history**. Database backups include saved conversations.
+
+### Claim analysis
+
+Try “What is the most expensive claim, and what is the distribution of my claims?” or “我的報銷單中哪張金額最高？分佈如何？” The assistant uses claimed HKD by default. Expand **By status** to see the second breakdown. Shares show the percentage of the total amount. Counts include saved drafts for claimed amounts, exclude missing approvals for approved amounts and include only positive paid or outstanding amounts for those measures.
+
+DeepSeek selects the measure, statistics (highest, lowest, average or median) and grouping (type, status or Hong Kong reporting month). Flask validates these choices and performs decimal calculations locally. Personal analysis is restricted to the signed-in claimant within the authorized scope. Register analysis only supports claimed and approved amounts. History stores the analysis choices and recalculates the results when reopened. The assistant uses applied Analytics filters. Search terms and status tabs on ticket lists do not change the analysis scope.
+
+### Local policy embeddings
+
+Run from the project root with the virtual environment active.
+
+```powershell
+python -m pip install -r backend/requirements-embeddings.txt
+python -m scripts.build_embeddings
+```
+
+The builder verifies the pinned [multilingual MiniLM files](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/tree/2c4055b12046f11709e9df2c122e59ffbdc2f900) and writes 18 normalized vectors for nine bilingual policies to `instance/embeddings/policies.sqlite`. Rebuild after editing the corpus. At query time, MiniLM runs locally on CPU. Cosine similarity ranks policy IDs by their best language match. DeepSeek selects up to three sources from the top five and plans the answer. Without an index the adapter sends the full public title catalog. The index contains no claim records or chats.
+
+The server recomputes scoped totals on each question. It supplies all displayed facts and citation URLs locally. No rows, cookies, filters or amounts are added to provider requests. Anything typed into a question can leave the computer in DeepSeek mode. Keep keys out of questions, frontend variables and tracked files.
+
+To check the offline flow after building, run `python scripts/browser_tests.py analytics-assistant`. Inspect `artifacts/analytics-en.png`, `artifacts/analytics-zh.png` and `artifacts/analytics-comparison.json`. Provider tests use mocks.
+
 ## How data stays local
 
 The service only opens `instance/facet/reimbursement.db`. First launch creates an empty staging directory, applies the numbered SQL migrations, hashes fresh passwords and sets up the two companies. It exercises the normal API operations to create receipts, approvals, collections and reports. After checking SQLite integrity and foreign keys, it publishes the complete directory by renaming it. A later launch reuses that directory.

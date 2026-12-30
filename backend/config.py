@@ -82,5 +82,6 @@ def configuration(overrides=None) -> dict:
         "SESSION_REFRESH_EACH_REQUEST": False,
         "PERMANENT_SESSION_LIFETIME": timedelta(hours=8),
         "MAX_CONTENT_LENGTH": 34 * 1024 * 1024,
+        "FACET_RAG_MODE": os.getenv("FACET_RAG_MODE", "off"),
         **overrides,
     }

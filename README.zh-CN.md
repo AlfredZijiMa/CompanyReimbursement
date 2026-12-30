@@ -4,7 +4,25 @@
 
 [English](README.md) · [工程说明](docs/engineering.md) · [使用手册](frontend/public/assets/user-manual.html) · [MIT 许可证](LICENSE)
 
-![棱光珠宝报销系统登录页](docs/images/sign-in.jpg)
+## 棱光助手 · AI 报销聊天机器人
+
+**「待付總額是多少？如何計算？」** 在这组演示数据中，主管可查看 13 张报销单。助手算出待付金额为 **HKD 3,937.50**，展开来源即可核对部分付款的计算规则。
+
+[![繁体中文报销分析页及右侧的棱光助手，显示待付总额、计算方式和政策来源](docs/images/assistant-zh.png)](docs/images/assistant-zh.png)
+
+DeepSeek 解析问题，应用根据当前账号的权限和已套用的分析筛选条件，在本机计算金额。
+
+[查看大图](docs/images/assistant-zh.png) · [英文示例：最高金额及按类别和状态分组的分布图](docs/images/assistant-en.png)
+
+### 免密钥体验助手
+
+完成[本地安装](#本地运行)后，激活项目虚拟环境，在项目根目录运行 `python -m scripts.assistant_demo`。打开[本地演示](http://127.0.0.1:5085/login)，使用 `demo_director` 和终端提示的临时密码文件登录。此模式使用独立的临时数据库。按 Ctrl+C 停止服务。
+
+登录任意账号，点击右下角的 **詢問棱光助手** 按钮即可展开右侧助手。可以新建、查看或删除自己的对话，点击右上角箭头收起。助手仅显示该账号有权访问的数据。
+
+以主管身份打开报销分析，切换到「繁體中文」，选择「待付總額是多少？如何計算？」并按「查詢」。展开政策来源，再选择 Commuting 并套用筛选，比较金额。
+
+常规应用默认关闭助手。在项目根目录的私有 `.env` 中设置 `FACET_RAG_MODE=fixture` 即可使用离线示例。如需自由提问，请设置 `FACET_RAG_MODE=deepseek` 并填写 `DEEPSEEK_API_KEY`。修改后重启服务。问题会发送至 DeepSeek，请只使用虚构数据。详见[配置说明](docs/engineering.md#analytics-assistant)。
 
 ## 主要功能
 
@@ -19,7 +37,7 @@
 
 ## 免安装体验
 
-下载 [standalone.html](docs/standalone.html) 后直接用浏览器打开，通过 **Explore as** 切换角色。这个独立文件使用简化的审批流程和单独的示例编号，数据只保存在当前浏览器。体验公司编号、凭证校验、多币种结算和账号权限时，请运行下方的完整应用。
+下载 [standalone.html](docs/standalone.html) 后直接用浏览器打开，通过 **Explore as** 切换角色。这个独立文件使用简化的审批流程和单独的示例编号，数据只保存在当前浏览器。体验公司编号、凭证校验、多币种结算和账号权限时，请运行下方的完整应用。聊天助手需要运行 Flask 服务。
 
 ## 本地运行
 
@@ -30,6 +48,8 @@ python app.py --setup
 ```
 
 首次运行会创建 `.venv`、安装依赖、编译前端并启动 Waitress。系统在本地创建 10 个账号、13 张报销单和 13 张配套收据。再次启动会保留你的修改。
+
+![棱光珠宝报销系统登录页](docs/images/sign-in.jpg)
 
 Windows 下可用 `.\.venv\Scripts\python.exe app.py` 重新启动。macOS 或 Linux 下使用 `.venv/bin/python app.py`。在 PyCharm 中选择项目虚拟环境并运行 [app.py](app.py) 即可。
 

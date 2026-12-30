@@ -38,6 +38,12 @@ def require_role(role=None):
                     path.startswith("/api/v1/auth/")
                     or path.startswith("/api/v1/admin/")
                     or path == "/api/v1/configuration"
+                    or request.endpoint
+                    in {
+                        "insights.chat_ask",
+                        "insights.chat_history",
+                        "insights.chat_delete",
+                    }
                 ):
                     return {
                         "error": {

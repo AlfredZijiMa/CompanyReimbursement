@@ -1,5 +1,6 @@
 import { newId } from "./id";
 export type User = {
+  assistant?: "fixture" | "deepseek";
   id: number;
   username: string;
   department: string;

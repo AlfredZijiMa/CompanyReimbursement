@@ -18,6 +18,7 @@ import { Reimbursements } from "./reimbursements";
 import { AccountingReports } from "./accounting-reports";
 import { Administration } from "./management";
 import { AdminRecords } from "./admin-records";
+import { AnalyticsAssistant, type Dashboard } from "./AnalyticsAssistant";
 import { Analytics } from "./insights";
 import { NotificationCenter, type TicketActivity } from "./notification-center";
 import { ConfirmationProvider } from "./confirmation";
@@ -49,6 +50,7 @@ function openDatePicker(event: React.MouseEvent<HTMLDivElement>) {
 }
 
 function App() {
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [activity, setActivity] = useState<{
     account: number;
     flags?: TicketActivity;
@@ -357,7 +359,16 @@ function App() {
                   path="/notifications"
                   element={<Navigate to="/dashboard" replace />}
                 />
-                <Route path="/analytics" element={<Analytics lang={lang} />} />
+                <Route
+                  path="/analytics"
+                  element={
+                    <Analytics
+                      key={user.id}
+                      lang={lang}
+                      onDashboard={setDashboard}
+                    />
+                  }
+                />
                 <Route
                   path="/dashboard"
                   element={<Reimbursements user={user} lang={lang} />}
@@ -412,6 +423,15 @@ function App() {
           </Routes>
         </main>
       </div>
+      {user.assistant && (
+        <AnalyticsAssistant
+          key={user.id}
+          lang={lang}
+          user={user}
+          mode={user.assistant}
+          dashboard={location.pathname === "/analytics" ? dashboard : null}
+        />
+      )}
     </div>
   );
 }

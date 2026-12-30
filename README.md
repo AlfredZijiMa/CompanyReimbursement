@@ -4,7 +4,15 @@
 
 [中文说明](README.zh-CN.md) · [Engineering notes](docs/engineering.md) · [Demo guide](frontend/public/assets/user-manual.html) · [Offline walkthrough](docs/standalone.html) · [MIT license](LICENSE)
 
-![Centered FACET reimbursement sign-in form with a demo role picker](docs/images/sign-in.jpg)
+## FACET Assistant · AI chatbot
+
+Ask **“What is the highest claim and how are claims distributed by type and status?”** In this demo, the director can see 13 claims totaling HKD 6,693.40. The largest is HKD 2,180.00.
+
+[![Reimbursement analytics with the FACET Assistant sidebar showing the highest claim and breakdowns by type and status](docs/images/assistant-en.png)](docs/images/assistant-en.png)
+
+DeepSeek interprets the question. FACET calculates the amounts locally using the signed-in account’s permissions and applied Analytics filters. For policy questions, expand **Source** to check the rule behind the answer.
+
+[Try the offline examples without an API key](#try-facet-assistant) · [Full-size view](docs/images/assistant-en.png) · [Traditional Chinese policy example](docs/images/assistant-zh.png)
 
 ## What you can explore
 
@@ -19,7 +27,7 @@ The businesses, departments, accounts, expenses, receipts and rates are fictiona
 
 ## Try it without installation
 
-Save [standalone.html](docs/standalone.html) and open it directly in a browser. Use **Explore as** to switch roles. This single-file walkthrough has its own simplified review process, sample numbers and local browser storage. Use the full app below to try company numbering, evidence checks, currency settlement and account permissions.
+Save [standalone.html](docs/standalone.html) and open it directly in a browser. Use **Explore as** to switch roles. This single-file walkthrough has its own simplified review process, sample numbers and local browser storage. Use the full app below to try company numbering, evidence checks, currency settlement and account permissions. The AI chatbot requires the Flask app.
 
 ## Run locally
 
@@ -30,6 +38,8 @@ python app.py --setup
 ```
 
 Setup creates `.venv`, installs the Python packages, runs `npm ci`, builds the frontend and starts Waitress. Use `python3` on macOS or Linux if needed. The first launch applies the migrations and creates 10 accounts, 13 claims and 13 matching receipts. Later launches keep your changes.
+
+![Centered FACET reimbursement sign-in form with a demo role picker](docs/images/sign-in.jpg)
 
 In PyCharm, select the project virtual environment and run [app.py](app.py). To start again from a terminal, use `.\.venv\Scripts\python.exe app.py` on Windows or `.venv/bin/python app.py` on macOS and Linux.
 
@@ -92,6 +102,18 @@ Sign out from the account menu at the bottom of the sidebar to switch roles, or 
 FACET issues numbers starting with `FC`. FACET Atelier uses `FA`. The two independent sequences demonstrate multi-company claims. In the sample policy, the cashier handles up to HKD 1,000 and treasury handles larger amounts.
 
 ![Company-wide analytics showing claim totals and the distribution by status](docs/images/monitor.png)
+
+## Try FACET Assistant
+
+After [local setup](#run-locally), activate the project virtual environment and run `python -m scripts.assistant_demo` from the repository root. Open [the local preview](http://127.0.0.1:5085/login) and use `demo_director` with the temporary password file printed in the terminal. This preview always uses a fresh database and offline examples. Stop it with Ctrl+C.
+
+Click **Ask FACET** at the bottom right of any signed-in page. Use **Chat history** to reopen or delete a conversation, **+ New chat** to start another, and the chevron to collapse the sidebar. Questions are handled individually. Your account determines which totals are available.
+
+As the director, open **Analytics**, ask **How much is unpaid and what counts?** and expand **Source**. Select **Commuting**, press **Apply** and ask again. Switching to **繁體中文** gives you the same three questions in Traditional Chinese.
+
+The regular app has the assistant switched off by default. Set `FACET_RAG_MODE=fixture` for scripted examples. For free-form questions like the one pictured above, set `FACET_RAG_MODE=deepseek` and `DEEPSEEK_API_KEY` in your private server-side `.env` at the project root. Restart the service after changing modes. DeepSeek receives your questions, so use fictional data only.
+
+See [assistant configuration](docs/engineering.md#analytics-assistant) to enable offline examples or DeepSeek with a local bilingual embedding index in the regular app.
 
 ## Development
 

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import { translator, types, time } from "./types";
+import type { Dashboard } from "./AnalyticsAssistant";
 type Summary = {
+  assistant?: "fixture" | "deepseek";
   count: number;
   claimed: string;
   approved: string;
@@ -10,7 +12,13 @@ type Summary = {
   statuses: Record<string, number>;
   scope: string;
 };
-export function Analytics({ lang }: { lang: string }) {
+export function Analytics({
+  lang,
+  onDashboard,
+}: {
+  lang: string;
+  onDashboard: (dashboard: Dashboard | null) => void;
+}) {
   const tr = translator(lang),
     [filters, setFilters] = useState({
       from: "",
@@ -18,15 +26,18 @@ export function Analytics({ lang }: { lang: string }) {
       department: "",
       type: "",
     }),
+    [applied, setApplied] = useState(filters),
     [data, setData] = useState<Summary | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
   const load = () => {
+    if (loading) return;
     setLoading(true);
     setError("");
     setData(null);
     void api<Summary>("/analytics?" + new URLSearchParams(filters))
       .then((r) => {
+        setApplied(filters);
         setData(r);
         setError("");
       })
@@ -34,6 +45,10 @@ export function Analytics({ lang }: { lang: string }) {
       .finally(() => setLoading(false));
   };
   useEffect(load, []);
+  useEffect(() => {
+    onDashboard(data ? { filters: applied, summary: data } : null);
+    return () => onDashboard(null);
+  }, [applied, data, onDashboard]);
   return (
     <section>
       <h1>{lang === "zh" ? "報銷分析" : "Reimbursement analytics"}</h1>

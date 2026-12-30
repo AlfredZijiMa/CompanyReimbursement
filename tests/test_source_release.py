@@ -9,6 +9,8 @@ from scripts.source_release import check_file
         "../file.txt",
         "a/../../file.txt",
         ".env.local",
+        "nested/.env",
+        "docs/source.ZIP",
         "instance/facet/data",
         "artifacts/log.txt",
         "reports/week.json",
@@ -30,6 +32,7 @@ def test_private_files_are_excluded(name):
 
 
 def test_release_scans_migrations_and_disguised_files():
+    assert check_file("notes.md", b"sk-" + b"x" * 32) == "access token"
     migration = "migrations/001_initial.sql"
     assert not check_file(migration, b"CREATE TABLE test(id int)")
     assert check_file(migration, b"INSERT INTO users VALUES (1)")

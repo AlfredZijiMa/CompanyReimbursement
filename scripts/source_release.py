@@ -89,7 +89,7 @@ PATTERNS = {
         r"(?i)\b(?:postgres(?:ql)?|mysql|mssql)://[^/\s]+:[^/\s]+@"
     ),
     "access token": re.compile(
-        r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AKIA[A-Z0-9]{16})\b"
+        r"\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AKIA[A-Z0-9]{16})\b"
     ),
 }
 

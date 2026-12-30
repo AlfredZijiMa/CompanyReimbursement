@@ -43,11 +43,14 @@ class QuietHandler(WSGIRequestHandler):
 def check(case):
     with TemporaryDirectory() as temp:
         data = Path(temp).resolve()
-        if case == "demo":
+        if case in {"demo", "analytics-assistant"}:
             build_demo(data)
             app = create_app(
                 {
                     "TESTING": True,
+                    "FACET_RAG_MODE": "fixture"
+                    if case == "analytics-assistant"
+                    else "off",
                     "DATABASE": str(data / config.DATABASE_NAME),
                     "ATTACHMENT_ROOT": str(data / "attachments"),
                     "RUNTIME_LOGGING": False,
@@ -65,6 +68,8 @@ def check(case):
                     "RUNTIME_LOGGING": False,
                 }
             )
+        if case not in {"demo", "analytics-assistant"}:
+            app.config["FACET_RAG_MODE"] = "off"
         failure = ROOT / "artifacts" / f"{case}.txt"
         with make_server(
             "127.0.0.1", 0, app, threaded=True, request_handler=QuietHandler

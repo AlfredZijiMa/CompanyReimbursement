@@ -4,7 +4,7 @@ import json
 from datetime import date
 from decimal import Decimal
 
-from flask import Blueprint, g, request
+from flask import Blueprint, current_app, g, request
 
 from .authorization import require_role
 from .domain import (
@@ -17,6 +17,7 @@ from .domain import (
     grant,
     money,
     payout_permission,
+    ticket_query,
 )
 from .models import db
 
@@ -204,13 +205,57 @@ def delete_all_notifications():
 @insights.get("/analytics")
 @require_role()
 def analytics():
+    summary = analytics_summary(request.args)
+    mode = current_app.config["FACET_RAG_MODE"]
+    if mode in ("fixture", "deepseek"):
+        summary["assistant"] = mode
+    return summary
+
+
+@insights.post("/analytics/ask")
+@require_role()
+def analytics_ask():
+    mode = chat_mode()
+    if not analytics_scope():
+        fail("Analytics permission required.", 403)
+    result = answer_question(request.get_json(silent=True), analytics_summary, mode)
+    if "analysis" in result:
+        result["report"] = claim_report(result)
+    return result
+
+
+def answer_question(body, snapshot, mode):
+    from .ba_assistant.service import BadInput, Fixture, respond
+
+    try:
+        if mode == "deepseek":
+            from .ba_assistant.deepseek import DeepSeek
+
+            provider = DeepSeek()
+        else:
+            provider = Fixture()
+        return respond(body, snapshot, provider)
+    except BadInput:
+        fail("Invalid assistant question or filters.", 422)
+    except DomainError:
+        raise
+    except Exception:
+        # Do not echo model errors, prompts, keys or claims to the caller.
+        fail("Assistant unavailable. Use dashboard totals.", 503)
+
+
+def analytics_summary(filters):
     scope = analytics_scope()
     if not scope:
         fail("Analytics permission required.", 403)
-    start = request.args.get("from", "")
-    end = request.args.get("to", "")
-    kind = request.args.get("type", "")
-    department = request.args.get("department", "")
+    return scoped_totals(filters, scope)
+
+
+def scoped_rows(filters, scope):
+    start = filters.get("from", "")
+    end = filters.get("to", "")
+    kind = filters.get("type", "")
+    department = filters.get("department", "")
     try:
         for value in (start, end):
             if value:
@@ -222,10 +267,17 @@ def analytics():
     if kind and kind not in TYPES:
         fail("Invalid reimbursement type.")
     rows = []
-    for r in db().execute(
-        f"SELECT t.*,COALESCE(t.claimant_department,u.department) scope_department,date(COALESCE(t.submitted_at,(SELECT MIN(e.created_at) FROM ticket_events e WHERE e.ticket_id=t.id AND e.kind='CREATED'),t.updated_at),'+8 hours') report_date FROM live_tickets t JOIN users u ON u.id=t.claimant_id WHERE t.deleted_at IS NULL AND NOT {PROVISIONAL_DRAFT_SQL}"
-    ):
-        if "*" not in scope and r["scope_department"] not in scope:
+    query = f"SELECT t.*,COALESCE(t.claimant_department,u.department) scope_department,date(COALESCE(t.submitted_at,(SELECT MIN(e.created_at) FROM ticket_events e WHERE e.ticket_id=t.id AND e.kind='CREATED'),t.updated_at),'+8 hours') report_date FROM live_tickets t JOIN users u ON u.id=t.claimant_id WHERE t.deleted_at IS NULL AND NOT {PROVISIONAL_DRAFT_SQL}"
+    params = ()
+    if scope is None:
+        query += " AND t.id IN (SELECT id FROM (" + ticket_query() + "))"
+        params = (g.user["id"],)
+    for r in db().execute(query, params):
+        if (
+            scope is not None
+            and "*" not in scope
+            and r["scope_department"] not in scope
+        ):
             continue
         if (
             department
@@ -259,6 +311,12 @@ def analytics():
             row["unpaid"] = money(row["approved_amount"]) - money(row["paid"])
         rows.append(row)
 
+    return rows
+
+
+def scoped_totals(filters, scope):
+    rows = scoped_rows(filters, scope)
+
     def total(field, selected):
         return str(
             sum((money(r[field] or "0") for r in selected), Decimal("0.00")).quantize(
@@ -273,5 +331,177 @@ def analytics():
         "paid": total("paid", rows),
         "unpaid": total("unpaid", rows),
         "statuses": {s: sum(r["status"] == s for r in rows) for s in STATUSES},
-        "scope": "company" if "*" in scope else "departments",
+        "scope": "tickets"
+        if scope is None
+        else "company"
+        if "*" in scope
+        else "departments",
     }
+
+
+def chat_snapshot(filters):
+    scope = analytics_scope()
+    if scope:
+        return scoped_totals(filters, scope)
+    if set(g.roles) & {"ACCOUNTING_ADMIN", "TICKET_REGISTER"}:
+        from .management import register_report
+        from werkzeug.datastructures import MultiDict
+
+        if any(filters.values()):
+            fail("Register filters are not supported here.", 422)
+        return dict(
+            register_report(MultiDict(), True, totals_only=True),
+            scope="register",
+            source="GET /api/v1/admin/accounting-analysis",
+        )
+    if "HR_ADMIN" in g.roles:
+        return {"scope": "policy"}
+    return dict(scoped_totals(filters, None), source="GET /api/v1/tickets")
+
+
+def claim_report(result):
+    from .ba_assistant.analysis import summarize
+
+    plan = result["analysis"]
+    if result["scope"] == "register":
+        from .management import register_report
+        from werkzeug.datastructures import MultiDict
+
+        rows = register_report(MultiDict(), True, breakdown=True)
+    else:
+        rows = scoped_rows(result["filters"], analytics_scope() or None)
+    return summarize(
+        rows, plan, g.user["id"], show_numbers=result["scope"] == "tickets"
+    )
+
+
+def chat_mode():
+    mode = current_app.config["FACET_RAG_MODE"]
+    if mode not in ("fixture", "deepseek"):
+        fail("Assistant disabled.", 404)
+    return mode
+
+
+def conversation_exists(cid):
+    return (
+        db()
+        .execute(
+            "SELECT 1 FROM assistant_messages WHERE user_id=? AND conversation=? LIMIT 1",
+            (g.user["id"], cid),
+        )
+        .fetchone()
+        is not None
+    )
+
+
+@insights.post("/assistant/ask")
+@insights.post("/assistant/ask/<cid>")
+@require_role()
+def chat_ask(cid=None):
+    mode = chat_mode()
+    if cid and not conversation_exists(cid):
+        fail("Chat not found.", 404)
+    body = request.get_json(silent=True)
+    result = answer_question(body, chat_snapshot, mode)
+    return save_answer(cid, body["question"].strip(), result)
+
+
+@require_role()
+def save_answer(cid, question, result):
+    """Recheck the session and grants after a potentially slow provider call."""
+    from uuid import uuid4
+
+    # Never persist calculated amounts. Rehydrate each fact under current permissions.
+    saved = dict(result)
+    if "analysis" in result:
+        if chat_snapshot(result["filters"])["scope"] != result["scope"]:
+            fail("Access changed. Ask again.", 403)
+        result["report"] = claim_report(result)
+    if result["fact"]:
+        current = chat_snapshot(result["filters"])
+        metric = result["fact"]["metric"]
+        if current["scope"] != result["scope"] or metric not in current:
+            fail("Access changed. Ask again.", 403)
+        result["fact"]["value"] = str(current[metric])
+        saved["fact"] = {
+            "metric": metric,
+            "unit": result["fact"]["unit"],
+        }
+    with db():
+        db().execute("BEGIN IMMEDIATE")
+        if cid is None:
+            cid = uuid4().hex
+        elif not conversation_exists(cid):
+            fail("Chat not found.", 404)
+        db().execute(
+            "INSERT INTO assistant_messages(user_id,conversation,question,response) VALUES (?,?,?,?)",
+            (
+                g.user["id"],
+                cid,
+                question,
+                json.dumps(saved, ensure_ascii=False),
+            ),
+        )
+    return dict(result, conversation=cid)
+
+
+@insights.get("/assistant/history")
+@insights.get("/assistant/history/<cid>")
+@require_role()
+def chat_history(cid=None):
+    chat_mode()
+    uid = g.user["id"]
+    if cid is None:
+        rows = db().execute(
+            """SELECT conversation,question FROM assistant_messages
+            WHERE user_id=? AND id IN (SELECT MIN(id) FROM assistant_messages WHERE user_id=? GROUP BY conversation)
+            ORDER BY (SELECT MAX(m.id) FROM assistant_messages m WHERE m.user_id=? AND m.conversation=assistant_messages.conversation) DESC""",
+            (uid, uid, uid),
+        )
+        return {"sessions": [dict(r) for r in rows]}
+    messages = []
+    snapshots = {}
+    for row in db().execute(
+        "SELECT question,response FROM assistant_messages WHERE user_id=? AND conversation=? ORDER BY id",
+        (uid, cid),
+    ):
+        result = json.loads(row["response"])
+        fact = result["fact"]
+        if fact or "analysis" in result:
+            key = tuple(sorted(result["filters"].items()))
+            if key not in snapshots:
+                snapshots[key] = chat_snapshot(result["filters"])
+            snap = snapshots[key]
+            if snap["scope"] != result["scope"] or (
+                fact and fact["metric"] not in snap
+            ):
+                result["fact"] = None
+                result["unavailable"] = True
+            elif "analysis" in result:
+                result["report"] = claim_report(result)
+            else:
+                fact.update(
+                    value=str(snap[fact["metric"]]),
+                    source=snap.get("source", "GET /api/v1/analytics"),
+                )
+        messages.append(dict(result, question=row["question"]))
+    if not messages:
+        fail("Chat not found.", 404)
+    return {"messages": messages}
+
+
+@insights.post("/assistant/delete/<cid>")
+@require_role()
+def chat_delete(cid):
+    chat_mode()
+    with db():
+        if (
+            not db()
+            .execute(
+                "DELETE FROM assistant_messages WHERE conversation=? AND user_id=?",
+                (cid, g.user["id"]),
+            )
+            .rowcount
+        ):
+            fail("Chat not found.", 404)
+    return {"ok": True}
